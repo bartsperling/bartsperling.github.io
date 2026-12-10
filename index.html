@@ -12,17 +12,18 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/ibm-plex-mono-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=mxi6sq3z">
-<script src="/assets/site.js?v=mxi6sq3z" defer></script>
+<link rel="stylesheet" href="/assets/site.css?v=mxi7ilfv">
+<script src="/assets/site.js?v=mxi7ilfv" defer></script>
 </head>
 <body class="is-portal">
 
 <main class="portal">
-  <a class="side side-cam" href="/camera/" data-side="cam">
+  <a class="side side-cam" href="/camera/" data-side="cam" aria-label="Camera">
     <video autoplay muted playsinline preload="auto" poster="/media/poster/dear-son-undawn.jpg" data-playlist="dear-son-undawn,brabo-hockey,pretty-pissed-melkweg"><source src="/media/video/dear-son-undawn.mp4" type="video/mp4"></video>
+    <canvas class="viewfinder" aria-hidden="true"></canvas>
     <span class="side-title">Camera</span>
   </a>
-  <a class="side side-ai" href="/ai/" data-side="ai">
+  <a class="side side-ai" href="/ai/" data-side="ai" aria-label="AI">
     <canvas class="lines" aria-hidden="true"></canvas>
     <span class="side-title">AI</span>
   </a>

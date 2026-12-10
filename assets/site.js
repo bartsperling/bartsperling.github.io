@@ -79,6 +79,89 @@
     if (calm) drawLines(); else raf = requestAnimationFrame(loop);
   }
 
+  // ─── Portal, camera side: a viewfinder drawn over the footage. A grid of autofocus
+  //     points, a focus box that tracks the pointer (and hunts on its own when idle),
+  //     thirds lines, a running film strip and a blinking record light. ───
+  const vf = $('canvas.viewfinder');
+  if (vf) {
+    const ctx = vf.getContext('2d');
+    let w = 0, h = 0, t = 0, last = 0, raf = 0;
+    const m = { x: -1e4, y: -1e4, k: 0, tk: 0 };
+    const box = { x: 0, y: 0, s: 90 };
+    const size = () => {
+      const r = vf.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+      w = r.width; h = r.height; vf.width = Math.round(w * d); vf.height = Math.round(h * d);
+      ctx.setTransform(d, 0, 0, d, 0, 0);
+      box.x = w * 0.3; box.y = h * 0.5;
+    };
+    const corners = (x, y, s, len) => {
+      const a = s / 2;
+      ctx.beginPath();
+      for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+        ctx.moveTo(x + sx * a, y + sy * a + -sy * len);
+        ctx.lineTo(x + sx * a, y + sy * a);
+        ctx.lineTo(x + sx * a + -sx * len, y + sy * a);
+      }
+      ctx.stroke();
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      m.k += (m.tk - m.k) * 0.08;
+      const live = portal && portal.dataset.focus === 'cam';
+      // Width of the camera half as drawn now (the split moves), so the pattern stays inside it.
+      const cv = $('.side-cam video', portal);
+      const vw = Math.min(w, cv ? cv.getBoundingClientRect().width : w / 2);
+      // Where the focus box wants to be: the pointer, or a slow hunt around the frame.
+      const hx = vw * (0.42 + Math.sin(t * 0.23) * 0.22), hy = h * (0.5 + Math.sin(t * 0.31 + 1) * 0.22);
+      const tx = m.k > 0.5 ? m.x : hx, ty = m.k > 0.5 ? m.y : hy;
+      box.x += (tx - box.x) * 0.12; box.y += (ty - box.y) * 0.12;
+      // Autofocus grid.
+      const g = Math.max(44, Math.min(70, h / 13));
+      for (let y = g * 0.75; y < h - g * 0.4; y += g) {
+        for (let x = g * 0.9; x < vw + g; x += g) {
+          const d = Math.hypot(x - box.x, y - box.y);
+          const near = Math.max(0, 1 - d / 150);
+          ctx.strokeStyle = near > 0.05 ? `rgba(232,161,0,${0.25 + near * 0.75})` : `rgba(236,232,225,${live ? 0.3 : 0.2})`;
+          ctx.lineWidth = 1;
+          corners(x, y, 12 + near * 8, 4);
+        }
+      }
+      // Thirds.
+      ctx.strokeStyle = `rgba(236,232,225,${live ? 0.16 : 0.1})`;
+      ctx.beginPath();
+      for (const f of [1 / 3, 2 / 3]) { ctx.moveTo(vw * f, 0); ctx.lineTo(vw * f, h); ctx.moveTo(0, h * f); ctx.lineTo(vw, h * f); }
+      ctx.stroke();
+      // Focus box: locks (shrinks, turns solid gold) when it has caught up.
+      const lag = Math.hypot(tx - box.x, ty - box.y);
+      const lock = Math.max(0, 1 - lag / 40);
+      box.s += (90 - lock * 26 - box.s) * 0.15;
+      ctx.strokeStyle = `rgba(232,161,0,${0.55 + lock * 0.45})`;
+      ctx.lineWidth = 1.5;
+      corners(box.x, box.y, box.s, 18);
+      ctx.beginPath(); ctx.moveTo(box.x - 5, box.y); ctx.lineTo(box.x + 5, box.y); ctx.moveTo(box.x, box.y - 5); ctx.lineTo(box.x, box.y + 5); ctx.stroke();
+      // Film strip along the outer edge, running down.
+      const sw = 22, hole = 14, step = 30, off = (t * 40) % step;
+      ctx.fillStyle = 'rgba(11,11,10,.72)';
+      ctx.fillRect(0, 0, sw, h);
+      ctx.fillStyle = `rgba(236,232,225,${live ? 0.5 : 0.32})`;
+      for (let y = -step + off; y < h; y += step) ctx.fillRect(4, y, hole, 18);
+      // Record light.
+      if (Math.sin(t * 3.2) > -0.2) { ctx.fillStyle = '#e0352b'; ctx.beginPath(); ctx.arc(sw + 26, 92, 5, 0, Math.PI * 2); ctx.fill(); }
+    };
+    const loop = (now) => {
+      raf = requestAnimationFrame(loop);
+      if (now - last < 30) return;
+      t += (now - last || 16) / 1000; last = now;
+      draw();
+    };
+    new ResizeObserver(() => { size(); draw(); }).observe(vf);
+    vf.parentElement.addEventListener('pointermove', (e) => { const r = vf.getBoundingClientRect(); m.x = e.clientX - r.left; m.y = e.clientY - r.top; m.tk = 1; });
+    vf.parentElement.addEventListener('pointerleave', () => { m.tk = 0; });
+    document.addEventListener('visibilitychange', () => { cancelAnimationFrame(raf); if (!document.hidden && !calm) raf = requestAnimationFrame(loop); });
+    size();
+    if (calm) draw(); else raf = requestAnimationFrame(loop);
+  }
+
   // ─── Hover to play. On touch screens: play whatever is in view. ───
   const tiles = $$('[data-hover]');
   const on = (el) => { el.classList.add('is-live'); play($('video', el)); };
@@ -163,4 +246,29 @@
     a.href = `mailto:${addr}`;
   });
   $$('.js-tel').forEach((a) => { a.href = `tel:+${a.dataset.n}`; });
+
+  // ─── Page transitions: a slanted dark wipe with a gold edge sweeps over the page
+  //     before leaving; the next page starts covered and the wipe slides off. From the
+  //     portal, the chosen side first floods the whole screen. ───
+  const root = document.documentElement;
+  const internal = (a) =>
+    a && a.href && a.origin === location.origin && !a.hasAttribute('download') && a.target !== '_blank' &&
+    !a.getAttribute('href').startsWith('#') && !/^\/speel\//.test(a.pathname) && a.pathname !== location.pathname;
+  document.addEventListener('click', (e) => {
+    if (calm || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const a = e.target.closest('a');
+    if (!internal(a)) return;
+    e.preventDefault();
+    const go = () => { location.href = a.href; };
+    const side = portal && a.closest('[data-side]');
+    if (side) {
+      portal.dataset.focus = 'go-' + side.dataset.side;
+      setTimeout(go, 620);
+    } else {
+      root.classList.add('is-leaving');
+      setTimeout(go, 480);
+    }
+  });
+  // Coming back with the back button restores a frozen page: clear the leaving state.
+  addEventListener('pageshow', (e) => { if (e.persisted) { root.classList.remove('is-leaving'); if (portal) delete portal.dataset.focus; } });
 })();

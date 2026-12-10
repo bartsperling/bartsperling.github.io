@@ -333,3 +333,73 @@ a.contact-big:hover { color: var(--gold); }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; }
 }
+
+/* ─── Drifting outline words: the house style for titles ─── */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.drift { display: block; overflow: hidden; pointer-events: none; }
+.drift-track { display: flex; width: max-content; animation: slide 40s linear infinite; }
+.drift-track span {
+  padding-right: .3em; white-space: nowrap;
+  font: 400 1em/1 'Anton', Impact, sans-serif; text-transform: uppercase;
+  color: transparent; -webkit-text-stroke: 1px var(--paper);
+  transform: skewX(-12deg);
+}
+.drift-track span:nth-child(even) { -webkit-text-stroke-color: var(--gold); }
+@keyframes slide { to { transform: translateX(-50%); } }
+
+/* Page title: full bleed, big, slanted. */
+.intro { padding: clamp(28px, 5vw, 72px) 0 clamp(24px, 3.5vw, 44px); }
+.drift-title { margin: 0 calc(var(--pad) * -1); font-size: clamp(88px, 15vw, 240px); padding: .04em 0; }
+.intro .eyebrow { margin-bottom: 8px; }
+
+/* AI tiles: only the picture; the name drifts in on hover. */
+.proj .media { aspect-ratio: 16 / 10; }
+.proj .media::after { background: linear-gradient(to top, rgba(11, 11, 10, .55), rgba(11, 11, 10, 0) 60%); }
+.drift-hover {
+  position: absolute; z-index: 3; left: 0; right: 0; top: 50%; transform: translateY(-50%);
+  font-size: clamp(56px, 6.4vw, 120px); opacity: 0; transition: opacity .4s var(--ease);
+}
+.drift-hover .drift-track { animation-duration: 18s; }
+.drift-hover .drift-track span { -webkit-text-stroke-width: 1.5px; }
+.proj:hover .drift-hover, .proj:focus-visible .drift-hover, .proj.is-live .drift-hover { opacity: 1; }
+@media (hover: none) { .drift-hover { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .drift-track { animation: none; } }
+
+/* ─── Wide and ultrawide screens: keep the work at a sane size ─── */
+.wrap > * { max-width: 1760px; margin-left: auto; margin-right: auto; }
+.wrap > .intro { max-width: none; }
+.drift-title { margin: 0 calc(50% - 50vw); }
+.film-feature .media { max-height: min(72vh, 820px); width: 100%; }
+@media (min-aspect-ratio: 2/1) {
+  .film-feature .media { aspect-ratio: auto; height: min(66vh, 760px); }
+  .films .film .media { height: clamp(200px, 22vh, 300px); }
+}
+html, body { overflow-x: clip; }
+
+/* Portal camera side: viewfinder overlay, footage a touch darker so it reads. */
+.viewfinder { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 1; }
+.side-cam .side-title { z-index: 2; }
+.side-cam video { filter: brightness(.62) contrast(1.08); }
+.portal[data-focus="cam"] .side-cam video { filter: brightness(.8) contrast(1.08); }
+@media (max-width: 860px) { .viewfinder { height: 56%; } }
+
+/* ─── Page transitions ─── */
+body::before, body::after {
+  content: ''; position: fixed; z-index: 100; top: 0; bottom: 0; left: -20vw; width: 140vw; pointer-events: none;
+  background: var(--ink); border-left: 2px solid var(--gold); transform: translateX(110%) skewX(-12deg);
+}
+/* Arriving: the page starts covered, the wipe slides off to the left. */
+body::after { animation: wipe-off .7s cubic-bezier(.7, 0, .2, 1) both; }
+@keyframes wipe-off { from { transform: translateX(0) skewX(-12deg); } to { transform: translateX(-125%) skewX(-12deg); } }
+/* Leaving: a wipe comes in from the right. */
+.is-leaving body::before { animation: wipe-on .48s cubic-bezier(.7, 0, .3, 1) both; }
+@keyframes wipe-on { from { transform: translateX(110%) skewX(-12deg); } to { transform: translateX(0) skewX(-12deg); } }
+/* Portal: the chosen side floods the screen. */
+.portal[data-focus="go-cam"] { --split: calc(100% + var(--slant) * 2); }
+.portal[data-focus="go-ai"] { --split: calc(0% - var(--slant) * 2); }
+.portal[data-focus^="go-"] .side, .portal[data-focus^="go-"] .seam { transition-duration: .6s; }
+.portal[data-focus="go-cam"] .side-cam video { width: 100%; filter: brightness(.8) contrast(1.08); }
+@media (prefers-reduced-motion: reduce) { body::after { animation: none; transform: translateX(-125%); } }
+/* On hover the game picture steps back so the drifting name reads. */
+.projects .proj:hover .media img, .projects .proj:focus-visible .media img, .projects .proj.is-live .media img { filter: brightness(.42) saturate(1.1); }
+.drift-hover .drift-track span { -webkit-text-stroke-width: 2px; }
