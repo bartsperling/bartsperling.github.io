@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>Frietchinees Legacy — De Queeste naar de Mega-Mosterdkroket</title>
+<meta name="robots" content="noindex">
+<script>window.FL_PUBLIEK = true;</script>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="icoon.png">
+<link rel="stylesheet" href="css/style.css?v=9.14">
+</head>
+<body>
+<div id="stage">
+  <canvas id="fx" width="480" height="270"></canvas>
+  <canvas id="ui" width="480" height="270"></canvas>
+</div>
+<div id="boot">Druk op een toets of klik om de frituur aan te zetten</div>
+<input type="file" id="importFile" accept=".json,application/json">
+
+<!-- core -->
+<script src="js/core/util.js?v=9.14"></script>
+<script src="js/core/input.js?v=9.14"></script>
+<script src="js/core/pixfont.js?v=9.14"></script>
+<script src="js/core/draw.js?v=9.14"></script>
+<!-- lore & data (canonieke baseline) -->
+<script src="js/data/lore.js?v=9.14"></script>
+<script src="js/data/spells.js?v=9.14"></script>
+<script src="js/data/classes.js?v=9.14"></script>
+<script src="js/data/traits.js?v=9.14"></script>
+<script src="js/data/runes.js?v=9.14"></script>
+<script src="js/data/manor.js?v=9.14"></script>
+<script src="js/data/equipment.js?v=9.14"></script>
+<!-- engine: audio, pixel-kern, sprites, achtergronden, shaders, particles, camera, save -->
+<script src="js/data/audio-data.js?v=9.14"></script>
+<script src="js/engine/audio.js?v=9.14"></script>
+<script src="js/engine/pixel.js?v=9.14"></script>
+<script src="js/engine/sprites.js?v=9.14"></script>
+<script src="js/engine/sprites-heirs.js?v=9.14"></script>
+<script src="js/engine/sprites-enemies.js?v=9.14"></script>
+<script src="js/engine/sprites-manor.js?v=9.14"></script>
+<script src="js/engine/sprites-bosses.js?v=9.14"></script>
+<script src="js/engine/backdrops.js?v=9.14"></script>
+<script src="js/engine/parallax.js?v=9.14"></script>
+<script src="js/engine/postfx.js?v=9.14"></script>
+<script src="js/engine/particles.js?v=9.14"></script>
+<script src="js/engine/camera.js?v=9.14"></script>
+<script src="js/engine/save.js?v=9.14"></script>
+<!-- simulatie -->
+<script src="js/game/world.js?v=9.14"></script>
+<script src="js/game/physics.js?v=9.14"></script>
+<script src="js/game/stats.js?v=9.14"></script>
+<script src="js/game/meta.js?v=9.14"></script>
+<script src="js/game/projectiles.js?v=9.14"></script>
+<script src="js/game/spells.js?v=9.14"></script>
+<script src="js/game/player.js?v=9.14"></script>
+<script src="js/game/entities.js?v=9.14"></script>
+<script src="js/game/castle-entities.js?v=9.14"></script>
+<script src="js/game/enemies.js?v=9.14"></script>
+<script src="js/game/traps.js?v=9.14"></script>
+<script src="js/game/traits.js?v=9.14"></script>
+<script src="js/game/talents.js?v=9.14"></script>
+<script src="js/game/heirs.js?v=9.14"></script>
+<script src="js/game/reach.js?v=9.14"></script>
+<script src="js/game/templates.js?v=9.14"></script>
+<script src="js/game/biomes.js?v=9.14"></script>
+<script src="js/game/castle.js?v=9.14"></script>
+<script src="js/game/bosses.js?v=9.14"></script>
+<script src="js/game/ui.js?v=9.14"></script>
+<script src="js/game/hud.js?v=9.14"></script>
+<script src="js/game/manor-ui.js?v=9.14"></script>
+<script src="js/game/chess.js?v=9.14"></script>
+<script src="js/game/schaak.js?v=9.14"></script>
+<script src="js/game/spelletjes.js?v=9.14"></script>
+<script src="js/game/extras.js?v=9.14"></script>
+<!-- states + game manager -->
+<script src="js/states/title.js?v=9.14"></script>
+<script src="js/states/lineage.js?v=9.14"></script>
+<script src="js/states/run.js?v=9.14"></script>
+<script src="js/states/manor.js?v=9.14"></script>
+<script src="js/states/schaak.js?v=9.14"></script>
+<script src="js/states/death.js?v=9.14"></script>
+<script src="js/states/ending.js?v=9.14"></script>
+<script src="js/net/coop.js?v=9.14"></script>
+<script src="js/game/gamemanager.js?v=9.14"></script>
+<script src="js/main.js?v=9.14"></script>
+</body>
+</html>

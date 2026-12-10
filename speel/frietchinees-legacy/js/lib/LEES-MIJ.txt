@@ -1,0 +1,3 @@
+PeerJS 1.5.4 - https://peerjs.com - MIT-licentie (c) Michelle Bu en Eric Zhang.
+Bron: https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js
+Gebruikt voor meekijken en samen spelen.
