@@ -269,7 +269,22 @@
   };
 
   // ---------- het codeveld (titelscherm): echte toetsen, los van de spelbesturing ----------
-  C.openEntry = function () { C.entry = { code: '', result: null }; };
+  C.openEntry = function () { C.entry = { code: '', result: null, digit: 0 }; };
+  // met een controller: omhoog/omlaag kiest het cijfer, A zet het neer (of verbindt), B wist (of gaat terug)
+  C.padEntry = function () {
+    const en = C.entry;
+    if (!en || en.result) return;
+    if (I.padAny('up')) { en.digit = (en.digit + 1) % 10; FL.Audio.sfx('menuMove'); }
+    if (I.padAny('down')) { en.digit = (en.digit + 9) % 10; FL.Audio.sfx('menuMove'); }
+    if (I.padAny('confirm')) {
+      if (en.code.length < 4) { en.code += en.digit; en.digit = 0; FL.Audio.sfx('menuMove'); }
+      else en.result = 'ok';
+    } else if (I.padAny('pause') && en.code.length === 4) en.result = 'ok';
+    else if (I.padAny('back')) {
+      if (en.code.length) { en.code = en.code.slice(0, -1); FL.Audio.sfx('menuBack'); }
+      else en.result = 'terug';
+    }
+  };
   I.onKey((e) => {
     const en = C.entry;
     if (!en || en.result) return;
@@ -290,9 +305,15 @@
       const x = 176 + i * 34;
       D.panel(g, x, 120, 28, 34, { style: i === en.code.length ? 'stone' : 'dark', border: i === en.code.length ? '#ffd23f' : undefined });
       if (en.code[i]) D.text(g, en.code[i], x + 14, 130, { color: '#ffffff', align: 'center', scale: 2 });
+      else if (i === en.code.length && I.padMode()) {
+        D.text(g, String(en.digit || 0), x + 14, 130, { color: '#ffd23f', align: 'center', scale: 2 });
+        D.text(g, '▲', x + 14, 114, { color: '#ffd23f', align: 'center', raw: true });
+        D.text(g, '▼', x + 14, 156, { color: '#ffd23f', align: 'center', raw: true });
+      }
       else if (i === en.code.length && Math.floor(t * 2) % 2) D.text(g, '_', x + 14, 132, { color: '#ffd23f', align: 'center', scale: 2 });
     }
-    D.text(g, en.code.length === 4 ? 'Enter: verbinden   Backspace: wissen   Esc: terug' : 'Backspace: wissen   Esc: terug', 240, 166, { color: '#6a6070', align: 'center' });
+    if (I.padMode()) D.text(g, en.code.length === 4 ? 'A: verbinden   B: wissen' : '▲ ▼ cijfer   A: zet neer   B: ' + (en.code.length ? 'wissen' : 'terug'), 240, 166, { color: '#6a6070', align: 'center', raw: true });
+    else D.text(g, en.code.length === 4 ? 'Enter: verbinden   Backspace: wissen   Esc: terug' : 'Backspace: wissen   Esc: terug', 240, 166, { color: '#6a6070', align: 'center' });
     D.text(g, 'Je ziet straks het scherm van je vriend.', 240, 180, { color: '#8a8090', align: 'center' });
   };
 

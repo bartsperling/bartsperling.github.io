@@ -139,6 +139,7 @@
       }
       // v1.3: de code intypen om bij een vriend mee te spelen
       if (this.phase === 'join') {
+        FL.Coop.padEntry();
         const en = FL.Coop.entry;
         if (!en || en.result === 'terug') { FL.Coop.entry = null; this.phase = 'menu'; FL.Audio.sfx('menuBack'); }
         else if (en.result === 'ok') {

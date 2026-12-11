@@ -32,7 +32,8 @@
   const PADMAP = {
     jump: [0], attack: [2], spell: [1], talent: [3], dash: [5, 7], pause: [9],
     confirm: [0], back: [1], cycleSpell: [4], map: [8], flaskHP: [6], flaskMP: [10], minimap: [11],
-    up: [12], down: [13], left: [14], right: [15]
+    up: [12], down: [13], left: [14], right: [15],
+    reroll: [3]   // Y: in het erfgenamenscherm (daar doet talent niks)
   };
 
   const GAME_KEYS = new Set([].concat(...Object.values(KEYMAP), ['Tab', 'F1', 'F3', 'F4']));
@@ -42,6 +43,9 @@
   let padNow = {};       // alle controllers samen (menu's, of als er maar één speler is)
   let padPrev = {};
   const listeners = [];
+  const padListeners = [];
+  // wat er het laatst is gebruikt: 'keys' (toetsenbord/muis) of 'pad'. Bepaalt welke knoppen in beeld staan.
+  let last = 'keys';
   // ---- samen spelen (v1.3): per speler een eigen "apparaat" ----
   //   null                          alles samen: toetsenbord + alle controllers (+ meespelers op afstand in menu's)
   //   { kind: 'local', skip: Set }  speler 1: toetsenbord + de controllers die niemand anders heeft
@@ -58,6 +62,7 @@
   window.addEventListener('keydown', (e) => {
     if (GAME_KEYS.has(e.code)) e.preventDefault();
     if (e.repeat) return;
+    last = 'keys';
     if (!down.has(e.code)) pressed.add(e.code);
     down.add(e.code);
     for (const fn of listeners) fn(e);
@@ -87,12 +92,77 @@
           if (p.buttons[bi] && p.buttons[bi].pressed) st.now[act] = true;
         }
       }
+      // geen standaard-indeling (sommige controllers in Firefox): de kruistoetsen zitten dan op een "hat"-as
+      if (p.mapping !== 'standard' && p.axes.length > 9) {
+        const h = p.axes[9];
+        if (h > -1.1 && h < 1.1 && Math.abs(h) > 0.05) {
+          const d = Math.round((h + 1) * 3.5) % 8;   // 0 = omhoog, met de klok mee
+          if (d === 7 || d === 0 || d === 1) st.now.up = true;
+          if (d >= 1 && d <= 3) st.now.right = true;
+          if (d >= 3 && d <= 5) st.now.down = true;
+          if (d >= 5 && d <= 7) st.now.left = true;
+        }
+      }
       const ax = p.axes[0] || 0, ay = p.axes[1] || 0;
       if (ax < -0.45) st.now.left = true;
       if (ax > 0.45) st.now.right = true;
       if (ay < -0.6) st.now.up = true;
       if (ay > 0.6) st.now.down = true;
-      for (const k in st.now) padNow[k] = true;
+      let any = false;
+      for (const k in st.now) { padNow[k] = true; any = true; }
+      if (!any) for (const b of p.buttons) if (b && b.pressed) { any = true; break; }
+      if (any) last = 'pad';
+    }
+    let fresh = false;
+    for (const k in padNow) if (!padPrev[k]) { fresh = true; break; }
+    if (fresh) for (const fn of padListeners) fn();
+  }
+
+  // Knoppen in uitleg-teksten: met een controller in de hand zie je A/B/X/Y in plaats van toetsen.
+  // Eerst hele zinnen die anders lopen, daarna losse toetsnamen.
+  const PAD_LINES = {
+    'I talent  M kaart  N minimap  F1 hulp': 'Y talent  Select kaart  R3 minimap',
+    'OMHOOG praten / gebruiken  F1 hulp': 'OMHOOG praten / gebruiken',
+    'F1: sluiten': 'B: sluiten',
+    'Pijltjes / WASD': 'linker stick / kruistoetsen',
+    'Spatie / K / Z (vasthouden = hoger)': 'A (vasthouden = hoger)',
+    'J / X': 'X', 'L / C': 'B', 'I / V': 'Y', 'Shift / U': 'RB / RT', 'M / Tab': 'Select',
+    'Esc / P': 'Start', '1 / 2': 'LT / L3', 'F3 / F4': '-',
+    'Meedoen kan ook midden in een run (Esc > Samen spelen).': 'Meedoen kan ook midden in een run (Start > Samen spelen).',
+    'Druk op Enter of aanvallen om te beginnen': 'Druk op A of X om te beginnen',
+    'Draagbare fles: herstelt de helft van je HP. Drink hem met toets 1.': 'Draagbare fles: herstelt de helft van je HP. Drink hem met LT.',
+    'Een Frikandel-Smoothie (toets 1).': 'Een Frikandel-Smoothie (LT).',
+    'Enter ingedrukt houden: sneller   Esc: overslaan': 'A ingedrukt houden: sneller   B: overslaan',
+    'Typ de vier cijfers die je van je vriend kreeg.': 'Kies de vier cijfers die je van je vriend kreeg.'
+  };
+  const PAD_WORDS = [
+    [/Pijltjes \+ Enter of klikken/g, 'Kruistoetsen + A'],
+    [/Enter\/Spatie/g, 'A'], [/Enter \/ Esc/g, 'A / B'], [/M\/Esc/g, 'Select/B'],
+    [/\bR: Herkansing/g, 'Y: Herkansing'],
+    [/Pijltjes/g, 'Kruistoetsen'], [/\bEnter\b/g, 'A'], [/\bEsc\b/g, 'B']
+  ];
+  const PAD_TEST = /Enter|Esc|Pijltjes|F1|toets 1|WASD|\bR: |^[A-Z0-9]{1,5} \/ [A-Z0-9]{1,5}$|^Typ de|Spatie/;
+  function padText(s) {
+    if (!PAD_TEST.test(s)) return s;
+    if (PAD_LINES[s] !== undefined) return PAD_LINES[s];
+    for (const [re, to] of PAD_WORDS) s = s.replace(re, to);
+    return s;
+  }
+
+  // trillen bij klappen (alleen als je met een controller speelt)
+  function rumble(strength, seconds) {
+    if (last !== 'pad' || (FL.Settings && FL.Settings.rumble === false)) return;
+    const list = navigator.getGamepads ? navigator.getGamepads() : [];
+    for (const p of list) {
+      const v = p && p.vibrationActuator;
+      if (!v || !v.playEffect) continue;
+      try {
+        const r = v.playEffect('dual-rumble', {
+          duration: Math.round(Math.max(0.05, Math.min(0.6, seconds)) * 1000),
+          strongMagnitude: Math.min(1, strength), weakMagnitude: Math.min(1, strength * 1.3)
+        });
+        if (r && r.catch) r.catch(() => {});
+      } catch (e) { /* controller zonder trilmotor */ }
     }
   }
   // toetsenbord: 0 = niet, 1 = ingedrukt gehouden / net ingedrukt / net losgelaten in `set`
@@ -193,6 +263,13 @@
       for (const n of netDevs) { n.pressed = {}; n.released = {}; }
     },
     onKey(fn) { listeners.push(fn); },
+    onPad(fn) { padListeners.push(fn); },        // elke nieuwe knopdruk op een controller
+    padMode() { return last === 'pad'; },
+    usedMouse() { last = 'keys'; },
+    padText,
+    rumble,
+    // controllers samen: is deze actie net ingedrukt? (los van het toetsenbord)
+    padAny(a) { return !!(padNow[a] && !padPrev[a]); },
     keyName(code) {
       return code.replace('Key', '').replace('Arrow', 'Pijl ').replace('ShiftLeft', 'Shift')
         .replace('ShiftRight', 'Shift R').replace('Space', 'Spatie').replace('Escape', 'Esc')

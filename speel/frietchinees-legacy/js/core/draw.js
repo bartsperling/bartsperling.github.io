@@ -14,7 +14,9 @@
   D.text = (g, str, x, y, o) => {
     o = o || {};
     const PF = FL.PixFont;
-    const s = o.raw ? String(str) : D.textTransform(String(str));
+    let s = String(str);
+    if (FL.Input && FL.Input.padMode()) s = FL.Input.padText(s);
+    if (!o.raw) s = D.textTransform(s);
     if (!s.length) return 0;
     const scale = o.scale || 1;
     const outline = o.outline === false ? null : (typeof o.outline === 'string' ? o.outline : OUT);

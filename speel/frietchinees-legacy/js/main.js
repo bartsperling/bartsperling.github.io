@@ -17,6 +17,22 @@
     FL.Audio.init();
     FL.UI.applySettings();
     document.getElementById('boot').classList.add('hidden');
+    if (FL.Audio.ctx && FL.Audio.ctx.state === 'running') padDone = true;
+  }
+  // Een controllerknop telt voor browsers niet als "klik": het geluid mag dan vaak nog niet aan.
+  // We proberen het; lukt het niet, dan blijft er onderin een korte hint staan.
+  let padDone = false;
+  function padStart() {
+    if (padDone) return;
+    if (!FL.Audio.ctx) FL.UI.applySettings();
+    FL.Audio.init();
+    const boot = document.getElementById('boot');
+    const ctx = FL.Audio.ctx;
+    const check = () => {
+      if (!ctx || ctx.state === 'running') { boot.classList.add('hidden'); padDone = true; }
+      else { boot.textContent = 'Geen geluid? Klik één keer in het scherm of druk op een toets.'; boot.classList.remove('hidden'); }
+    };
+    setTimeout(check, 250);
   }
 
   window.addEventListener('load', () => {
@@ -29,6 +45,7 @@
     document.addEventListener('fullscreenchange', fit);
     document.addEventListener('webkitfullscreenchange', fit);
     window.addEventListener('keydown', unlockAudio);
+    FL.Input.onPad(padStart);
     // muispositie in schermpixels (480x270), voor klikbare knopjes en het schaakbord
     const toScreen = (e) => {
       const r = document.getElementById('stage').getBoundingClientRect();
@@ -38,6 +55,7 @@
     const PE = !!window.PointerEvent;
     window.addEventListener(PE ? 'pointerdown' : 'mousedown', (e) => {
       unlockAudio();
+      FL.Input.usedMouse();
       FL.Game.clicked = true;
       FL.Game.clickAt = toScreen(e);
     });

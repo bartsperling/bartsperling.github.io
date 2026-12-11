@@ -42,6 +42,8 @@
     }
 
     shake(intensity, duration) {
+      // controller trilt mee bij de echte klappen (los van de schermschud-instelling)
+      if (intensity >= 3 && FL.Input && intensity >= this.shakeI * (this.shakeT / this.shakeD)) FL.Input.rumble(intensity / 12, duration);
       if (FL.Settings && FL.Settings.shake === false) return;
       if (intensity >= this.shakeI * (this.shakeT / this.shakeD)) {
         this.shakeI = intensity;

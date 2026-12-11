@@ -134,10 +134,16 @@
         { label: 'Geluidsstijl', value: () => (S().recorded !== false ? 'Opnames' : 'Chiptune'), adjust: () => { S().recorded = S().recorded === false; UI.applySettings(); FL.Audio.sfx('coin'); }, action: () => { S().recorded = S().recorded === false; UI.applySettings(); FL.Audio.sfx('coin'); } },
         { label: 'Geluidsbronnen', disabled: () => !FL.AudioData, action: () => { this.page = 'credits'; this.scroll = 0; } },
         { label: 'Schermschudden', value: onoff('shake'), adjust: toggle('shake'), action: toggle('shake') },
+        { label: 'Controller trillen', value: () => (S().rumble !== false ? 'Aan' : 'Uit'), adjust: () => { S().rumble = S().rumble === false; UI.applySettings(); if (S().rumble) I.rumble(0.6, 0.2); }, action: () => { S().rumble = S().rumble === false; UI.applySettings(); if (S().rumble) I.rumble(0.6, 0.2); } },
         { label: 'Schadegetallen', value: onoff('damageNumbers'), adjust: toggle('damageNumbers'), action: toggle('damageNumbers') },
         { label: 'Minimap', value: () => (S().bigMap ? 'Groot, doorzichtig' : 'Klein'), adjust: toggle('bigMap'), action: toggle('bigMap') },
         { label: 'Hints in beeld', value: onoff('showHints'), adjust: toggle('showHints'), action: toggle('showHints') },
-        { label: 'Volledig scherm', value: () => (UI.isFullscreen() ? 'Aan' : 'Uit'), action: () => UI.toggleFullscreen() },
+        { label: 'Volledig scherm', value: () => (UI.isFullscreen() ? 'Aan' : 'Uit'), action: () => {
+          const was = UI.isFullscreen();
+          UI.toggleFullscreen();
+          // browsers laten volledig scherm alleen toe na een klik of toets, niet na een controllerknop
+          if (!was && I.padMode()) setTimeout(() => { if (!UI.isFullscreen()) this.say('Met een controller mag dat niet van de browser: druk op F11.'); }, 300);
+        } },
         { label: 'Meekijken', disabled: () => !!window.FL_PUBLIEK, value: () => (window.FL_PUBLIEK ? 'Niet op de website' : S().meekijken ? 'Aan' + (S().kijkNaam ? ' (' + S().kijkNaam + ')' : '') : 'Uit'), adjust: () => { if (FL.Kijk) FL.Kijk.setEnabled(!S().meekijken); }, action: () => { if (FL.Kijk) FL.Kijk.showIntro(); } },
         { label: 'Besturing bekijken', action: () => { this.page = 'controls'; } },
         { label: 'Save exporteren (.json)', disabled: () => !FL.Save.has(), action: () => this.say(FL.Save.exportFile() ? 'Save gedownload.' : 'Geen save om te exporteren.') },
@@ -182,25 +188,28 @@
       D.panel(g, 100, 14, 280, 242);
       if (this.page === 'controls') {
         D.text(g, 'BESTURING', 240, 22, { color: '#ffd23f', align: 'center', scale: 2 });
+        // [wat, toetsenbord, controller]; je ziet de kolom van wat je het laatst gebruikte
         const rows = [
-          ['Lopen', 'Pijltjes / A D - stick'],
-          ['Springen', 'Spatie / K / Z - A'],
-          ['Dubbele sprong', 'springen in de lucht'],
-          ['Wokspatel-slag', 'J / X - X'],
-          ['Pogo-stuiter', 'lucht: OMLAAG + AANVAL'],
-          ['Door plank zakken', 'OMLAAG + SPRINGEN'],
-          ['Spreuk', 'L / C - B'],
-          ['Dash', 'Shift / U - RB / RT'],
-          ['Praten / gebruiken', 'OMHOOG'],
-          ['Kaart', 'M / Tab - Select'],
-          ['Minimap groot / klein', 'N - L3'],
-          ['Fles drinken (HP / saus)', '1 / 2 - LT / R3'],
-          ['Pauze', 'Esc / P - Start'],
-          ['Hulp / hitboxes / shader', 'F1 / F3 / F4']
+          ['Lopen', 'Pijltjes / A D', 'stick / kruistoetsen'],
+          ['Springen', 'Spatie / K / Z', 'A'],
+          ['Dubbele sprong', 'springen in de lucht', 'springen in de lucht'],
+          ['Wokspatel-slag', 'J / X', 'X'],
+          ['Pogo-stuiter', 'lucht: OMLAAG + AANVAL', 'lucht: OMLAAG + AANVAL'],
+          ['Door plank zakken', 'OMLAAG + SPRINGEN', 'OMLAAG + SPRINGEN'],
+          ['Spreuk / wisselen', 'L / C  -  Q', 'B  -  LB'],
+          ['Klasse-talent', 'I / V', 'Y'],
+          ['Dash', 'Shift / U', 'RB / RT'],
+          ['Praten / gebruiken', 'OMHOOG', 'OMHOOG'],
+          ['Kaart', 'M / Tab', 'Select'],
+          ['Minimap groot / klein', 'N', 'R3'],
+          ['Fles drinken (HP / saus)', '1 / 2', 'LT / L3'],
+          ['Pauze', 'Esc / P', 'Start'],
+          ['Hulp / hitboxes / shader', 'F1 / F3 / F4', null]
         ];
-        rows.forEach((r, i) => {
+        const col = I.padMode() ? 2 : 1;
+        rows.filter((r) => r[col]).forEach((r, i) => {
           D.text(g, r[0], 112, 44 + i * 13, { color: '#f3efe2' });
-          D.text(g, r[1], 368, 44 + i * 13, { color: '#c9b98a', align: 'right' });
+          D.text(g, r[col], 368, 44 + i * 13, { color: '#c9b98a', align: 'right', raw: true });
         });
         D.text(g, 'Enter / Esc: terug', 240, 240, { color: '#6a6070', align: 'center' });
         return;
