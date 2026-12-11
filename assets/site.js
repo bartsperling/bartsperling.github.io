@@ -199,7 +199,7 @@
     $$('.film[data-yt], .film[data-src]').forEach((btn) => btn.addEventListener('click', () => {
       const id = btn.dataset.yt, src = btn.dataset.src;
       let f;
-      if (src && /^\/media\/full\/[\w-]+\.mp4$/.test(src)) {
+      if (src && /^\/media\/full\/[\w-]+\.mp4(\?v=\d+)?$/.test(src)) {
         // Self-hosted film (no YouTube version): plays from the site itself, loaded only on click.
         f = document.createElement('video');
         f.src = src; f.controls = true; f.autoplay = true; f.playsInline = true; f.preload = 'auto';
