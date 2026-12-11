@@ -9,6 +9,9 @@
   const play = (v) => { if (!v) return; if (v.preload === 'none') v.preload = 'auto'; const p = v.play(); if (p) p.catch(() => {}); };
   const stop = (v) => { if (v) v.pause(); };
 
+  // Show a tile's video only once it really plays; until then the cropped still shows.
+  $$('.media video').forEach((v) => v.addEventListener('playing', () => v.classList.add('on'), { once: true }));
+
   // ─── Portal: the camera pane plays the three category clips one after another ───
   $$('video[data-playlist]').forEach((v) => {
     const list = v.dataset.playlist.split(',');
@@ -29,8 +32,9 @@
       s.addEventListener('focus', () => { portal.dataset.focus = s.dataset.side; });
     });
     portal.addEventListener('pointerleave', () => { delete portal.dataset.focus; });
+    // The busy footage only plays in the 'video' look; then slowed down, so the landing stays calm.
     const v = $('.side-cam video', portal);
-    if (v && calm) v.pause();
+    if (v && portal.dataset.look === 'video' && !calm) { v.defaultPlaybackRate = v.playbackRate = 0.5; play(v); }
   }
 
   // ─── Portal, AI side: fine gold lines drawn live, bending around the pointer ───
@@ -67,8 +71,8 @@
     };
     const loop = (now) => {
       raf = requestAnimationFrame(loop);
-      if (now - last < 30) return; // ~30 fps is plenty for slow lines
-      t += (now - last || 16) / 1000; last = now;
+      if (now - last < 1000 / 30 - 1) return; // 30 fps, like the rest of the site
+      t += 1 / 30; last = now;
       drawLines();
     };
     new ResizeObserver(() => { size(); drawLines(); }).observe(canvas);
@@ -81,13 +85,14 @@
 
   // ─── Portal, camera side: a viewfinder drawn over the footage. A grid of autofocus
   //     points, a focus box that tracks the pointer (and hunts on its own when idle),
-  //     thirds lines, a running film strip and a blinking record light. ───
+  //     and thirds lines. ───
   const vf = $('canvas.viewfinder');
   if (vf) {
     const ctx = vf.getContext('2d');
     let w = 0, h = 0, t = 0, last = 0, raf = 0;
     const m = { x: -1e4, y: -1e4, k: 0, tk: 0 };
     const box = { x: 0, y: 0, s: 90 };
+    let cur = 0.5;
     const size = () => {
       const r = vf.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
       w = r.width; h = r.height; vf.width = Math.round(w * d); vf.height = Math.round(h * d);
@@ -109,8 +114,10 @@
       m.k += (m.tk - m.k) * 0.08;
       const live = portal && portal.dataset.focus === 'cam';
       // Width of the camera half as drawn now (the split moves), so the pattern stays inside it.
-      const cv = $('.side-cam video', portal);
-      const vw = Math.min(w, cv ? cv.getBoundingClientRect().width : w / 2);
+      // Width of the camera half right now: the split moves with the pointer (see site.css).
+      const f = { cam: 0.58, ai: 0.42, 'go-cam': 1.1, 'go-ai': 0 }[portal.dataset.focus] ?? 0.5;
+      cur += (f - cur) * 0.08;
+      const vw = w * cur + 40;
       // Where the focus box wants to be: the pointer, or a slow hunt around the frame.
       const hx = vw * (0.42 + Math.sin(t * 0.23) * 0.22), hy = h * (0.5 + Math.sin(t * 0.31 + 1) * 0.22);
       const tx = m.k > 0.5 ? m.x : hx, ty = m.k > 0.5 ? m.y : hy;
@@ -139,19 +146,11 @@
       ctx.lineWidth = 1.5;
       corners(box.x, box.y, box.s, 18);
       ctx.beginPath(); ctx.moveTo(box.x - 5, box.y); ctx.lineTo(box.x + 5, box.y); ctx.moveTo(box.x, box.y - 5); ctx.lineTo(box.x, box.y + 5); ctx.stroke();
-      // Film strip along the outer edge, running down.
-      const sw = 22, hole = 14, step = 30, off = (t * 40) % step;
-      ctx.fillStyle = 'rgba(11,11,10,.72)';
-      ctx.fillRect(0, 0, sw, h);
-      ctx.fillStyle = `rgba(236,232,225,${live ? 0.5 : 0.32})`;
-      for (let y = -step + off; y < h; y += step) ctx.fillRect(4, y, hole, 18);
-      // Record light.
-      if (Math.sin(t * 3.2) > -0.2) { ctx.fillStyle = '#e0352b'; ctx.beginPath(); ctx.arc(sw + 26, 92, 5, 0, Math.PI * 2); ctx.fill(); }
     };
     const loop = (now) => {
       raf = requestAnimationFrame(loop);
-      if (now - last < 30) return;
-      t += (now - last || 16) / 1000; last = now;
+      if (now - last < 1000 / 30 - 1) return; // 30 fps, like the rest of the site
+      t += 1 / 30; last = now;
       draw();
     };
     new ResizeObserver(() => { size(); draw(); }).observe(vf);
