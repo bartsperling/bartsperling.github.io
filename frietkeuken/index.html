@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0b0b0a">
+<title>Frietkeuken</title>
+<link rel="icon" href="/speel/frietchinees-legacy/icoon.png">
+<style>
+@font-face { font-family: 'Dela Gothic One'; src: url('/assets/fonts/dela-gothic-one-latin-400-normal.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'Plex Mono'; src: url('/assets/fonts/ibm-plex-mono-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Plex Mono'; src: url('/assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+:root {
+  --ink: #0b0b0a; --ink-2: #131311; --ink-3: #1b1a17;
+  --paper: #ece8e1; --mute: #8b867d;
+  --line: rgba(236, 232, 225, 0.12); --line-strong: rgba(236, 232, 225, 0.3);
+  --gold: #e8a100; --gold-soft: rgba(232, 161, 0, 0.14);
+  --red: #ff4b3e; --green: #5fd068; --blue: #4f9cf0; --pink: #ff6ad8;
+}
+* { box-sizing: border-box; }
+/* Alles staat op vaste plekken: niets duwt iets anders opzij als er een speler bij komt of een getal verandert. */
+html, body { height: 100%; margin: 0; overflow: hidden; background: var(--ink); color: var(--paper); }
+body { font: 400 13px/1.4 'Plex Mono', ui-monospace, Menlo, Consolas, monospace; font-variant-numeric: tabular-nums; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+.app { display: grid; grid-template-rows: 56px 1fr; height: 100%; }
+
+/* ---- kop ---- */
+.top { display: flex; align-items: center; gap: 18px; padding: 0 20px; border-bottom: 1px solid var(--line); background: var(--ink); min-width: 0; }
+.mark { font: 400 22px/1 'Dela Gothic One', Impact, sans-serif; text-transform: uppercase; color: var(--gold); white-space: nowrap; }
+.sub { color: var(--mute); font-size: 11px; text-transform: uppercase; letter-spacing: .14em; white-space: nowrap; }
+.pill { display: inline-flex; align-items: center; gap: 8px; height: 26px; padding: 0 11px; border: 1px solid var(--line-strong); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; white-space: nowrap; width: 230px; overflow: hidden; }
+.pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--mute); flex: none; }
+.pill.ok i { background: var(--green); box-shadow: 0 0 8px var(--green); }
+.pill.bad i { background: var(--red); }
+.pill.busy i { background: var(--gold); }
+.top .space { flex: 1; }
+.chk { display: inline-flex; align-items: center; gap: 6px; color: var(--mute); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; white-space: nowrap; cursor: pointer; }
+.chk input { accent-color: var(--gold); margin: 0; }
+.play { color: var(--mute); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; text-decoration: none; border-bottom: 1px solid var(--line-strong); white-space: nowrap; }
+.play:hover { color: var(--gold); border-color: var(--gold); }
+
+/* ---- indeling ---- */
+.main { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 0; }
+.side { display: grid; grid-template-rows: 40px minmax(0, 1fr); border-right: 1px solid var(--line); min-height: 0; }
+.side-head { display: flex; align-items: center; justify-content: space-between; padding: 0 14px; border-bottom: 1px solid var(--line); color: var(--mute); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; }
+.side-head button { background: none; border: 0; color: var(--mute); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; padding: 4px 0; }
+.side-head button:hover { color: var(--gold); }
+.side-head button[disabled] { opacity: .35; cursor: default; color: var(--mute); }
+.list { position: relative; overflow-y: auto; overflow-anchor: none; scrollbar-gutter: stable; padding: 8px; }
+.empty { position: absolute; inset: 24px 18px auto; color: var(--mute); font-size: 12px; line-height: 1.6; }
+.empty b { color: var(--paper); font-weight: 500; }
+
+.card { display: grid; grid-template-columns: 1fr auto; grid-template-rows: 20px 18px 8px; gap: 3px 8px; height: 76px; width: 100%; margin: 0 0 6px; padding: 10px 12px; text-align: left; background: var(--ink-2); border: 1px solid var(--line); contain: layout paint; }
+.card:hover { border-color: var(--line-strong); }
+.card.sel { border-color: var(--gold); background: var(--ink-3); box-shadow: inset 3px 0 0 var(--gold); }
+.card.off { opacity: .42; }
+.c-name { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-tag { font-size: 10px; text-transform: uppercase; letter-spacing: .1em; color: var(--mute); white-space: nowrap; width: 76px; text-align: right; }
+.card.watch .c-tag { color: var(--red); }
+.c-state { color: var(--mute); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-gold { color: var(--gold); font-size: 11px; white-space: nowrap; width: 76px; text-align: right; }
+.c-hp { grid-column: 1 / -1; height: 5px; align-self: center; background: rgba(255,255,255,.08); overflow: hidden; }
+.c-hp i { display: block; height: 100%; width: 0; background: var(--red); transition: width .25s linear; }
+
+/* ---- rechterkant ---- */
+.stage { display: grid; grid-template-rows: auto auto auto auto minmax(0, 1fr); gap: 14px; padding: 16px 20px 16px; min-height: 0; min-width: 0; overflow: hidden; }
+.bar-top { display: flex; align-items: center; gap: 10px; height: 28px; width: 100%; max-width: calc((100vh - 56px - 440px) * 16 / 9); min-width: 320px; justify-self: center; }
+.bar-top .who { flex: 1; min-width: 0; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bar-top .who b { color: var(--paper); font-weight: 500; }
+.bar-top button { height: 26px; padding: 0 10px; font-size: 11px; background: var(--ink-2); border: 1px solid var(--line-strong); white-space: nowrap; }
+.bar-top button:hover { border-color: var(--gold); color: var(--gold); }
+.live { position: relative; flex: none; padding: 3px 8px 3px 20px; font-size: 11px; font-weight: 500; letter-spacing: .08em; border: 1px solid var(--red); color: var(--paper); }
+.live::before { content: ""; position: absolute; left: 7px; top: 50%; width: 7px; height: 7px; margin-top: -3.5px; border-radius: 50%; background: var(--red); animation: puls 1.2s ease-in-out infinite; }
+.live.uit { border-color: var(--line-strong); color: var(--mute); }
+.live.uit::before { background: var(--mute); animation: none; }
+.screen { position: relative; justify-self: center; width: 100%; max-width: calc((100vh - 56px - 440px) * 16 / 9); min-width: 320px; aspect-ratio: 16 / 9; background: #000; border: 1px solid var(--line); overflow: hidden; }
+.screen video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; background: #000; }
+.screen .ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--mute); font-size: 12px; text-align: center; padding: 20px; }
+.screen .ph b { color: var(--paper); font-weight: 500; font-size: 14px; }
+@keyframes puls { 50% { opacity: .25; } }
+.screen:fullscreen { max-width: none; border: 0; }
+.hidden { display: none !important; }
+
+.stats { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 1px solid var(--line); max-width: 100%; }
+.stat { height: 56px; padding: 8px 12px; border-right: 1px solid var(--line); border-bottom: 1px solid var(--line); min-width: 0; contain: layout paint; }
+.stat:nth-child(6n) { border-right: 0; }
+.stat:nth-last-child(-n+6) { border-bottom: 0; }
+.stat span { display: block; color: var(--mute); font-size: 10px; text-transform: uppercase; letter-spacing: .12em; }
+.stat b { display: block; font-weight: 500; font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 4px; }
+.bar { position: relative; height: 6px; margin-top: 4px; background: rgba(255,255,255,.08); }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; transition: width .25s linear; }
+.bar.hp i { background: var(--red); } .bar.mp i { background: var(--blue); }
+.stat.wide b { font-size: 12px; }
+
+.acts { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)) ; gap: 8px; }
+.acts button { height: 38px; padding: 0 8px; background: var(--ink-2); border: 1px solid var(--line-strong); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.acts button:hover:not([disabled]) { border-color: var(--gold); color: var(--gold); background: var(--gold-soft); }
+.acts button[disabled] { opacity: .35; cursor: default; }
+.msg { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 150px; gap: 8px; }
+.msg input { height: 38px; padding: 0 12px; background: var(--ink-2); border: 1px solid var(--line-strong); outline: none; min-width: 0; }
+.msg input:focus { border-color: var(--gold); }
+.msg button { background: var(--gold); color: var(--ink); border: 0; font-weight: 500; height: 38px; }
+.msg button[disabled] { opacity: .35; cursor: default; }
+
+.log { min-height: 0; overflow-y: auto; overflow-anchor: none; scrollbar-gutter: stable; border: 1px solid var(--line); padding: 8px 12px; font-size: 12px; color: var(--mute); }
+.log div { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; height: 19px; }
+.log time { color: rgba(236,232,225,.35); margin-right: 10px; }
+.log .g { color: var(--gold); } .log .r { color: var(--red); } .log .p { color: var(--pink); } .log .w { color: var(--paper); }
+
+/* meldingen zweven erboven; ze duwen niets weg */
+.toasts { position: fixed; right: 16px; bottom: 16px; display: flex; flex-direction: column-reverse; gap: 8px; pointer-events: none; z-index: 20; }
+.toast { padding: 10px 14px; background: var(--ink-3); border: 1px solid var(--gold); box-shadow: 0 8px 30px rgba(0,0,0,.6); max-width: 340px; animation: in .2s ease-out; }
+@keyframes in { from { opacity: 0; transform: translateY(6px); } }
+
+@media (max-width: 900px) {
+  html, body { overflow: auto; }
+  .app { height: auto; min-height: 100%; }
+  .main { grid-template-columns: 1fr; }
+  .side { order: 2; border-right: 0; border-top: 1px solid var(--line); grid-template-rows: 40px auto; }
+  .list { max-height: 50vh; }
+  .stage { order: 1; overflow: visible; grid-template-rows: auto auto auto auto 180px; padding: 12px; }
+  .screen, .bar-top { max-width: none; min-width: 0; }
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stat:nth-child(6n) { border-right: 1px solid var(--line); }
+  .stat:nth-child(3n) { border-right: 0; }
+  .stat:nth-last-child(-n+6) { border-bottom: 1px solid var(--line); }
+  .stat:nth-last-child(-n+3) { border-bottom: 0; }
+  .acts { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .top { gap: 10px; padding: 0 12px; }
+  .sub, .play { display: none; }
+  .pill { width: auto; flex: 1; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <span class="mark">Frietkeuken</span>
+    <span class="sub">Frietchinees Legacy · meekijken</span>
+    <span class="pill busy" id="pill"><i></i><span id="pillTxt">Verbinden...</span></span>
+    <span class="space"></span>
+    <label class="chk"><input type="checkbox" id="optPing" checked> Pling bij nieuwe speler</label>
+    <a class="play" href="/speel/frietchinees-legacy/" target="_blank" rel="noopener">Spel openen</a>
+  </header>
+  <div class="main">
+    <aside class="side">
+      <div class="side-head"><span id="count">0 spelers</span><button type="button" id="opruimen" disabled>Weg opruimen</button></div>
+      <div class="list" id="list">
+        <div class="empty" id="empty">Nog niemand aan het spelen.<br><br>Zodra iemand <b>Frietchinees Legacy</b> speelt en meekijken heeft aangezet, verschijnt hij hier binnen een kwartiertje. Meestal sneller.</div>
+      </div>
+    </aside>
+    <section class="stage">
+      <div class="bar-top">
+        <span class="live uit" id="liveTag">LIVE</span>
+        <span class="who" id="who">Niemand gekozen</span>
+        <button type="button" id="btnGeluid">Geluid: uit</button>
+        <button type="button" id="btnFull">Volledig scherm</button>
+      </div>
+      <div class="screen" id="screen">
+        <video id="video" autoplay playsinline muted></video>
+        <div class="ph" id="ph"><b>Geen speler gekozen</b><span>Klik links op een speler om mee te kijken.</span></div>
+      </div>
+      <div class="stats" id="stats">
+        <div class="stat"><span>Erfgenaam</span><b data-k="erf">-</b></div>
+        <div class="stat"><span>Klasse</span><b data-k="klasse">-</b></div>
+        <div class="stat wide"><span>Waar</span><b data-k="waar">-</b></div>
+        <div class="stat"><span>Levens</span><b data-k="hp">-</b><div class="bar hp"><i data-k="hpBar"></i></div></div>
+        <div class="stat"><span>Saus</span><b data-k="mp">-</b><div class="bar mp"><i data-k="mpBar"></i></div></div>
+        <div class="stat"><span>Goud</span><b data-k="goud">-</b></div>
+        <div class="stat"><span>Speeltijd</span><b data-k="tijd">-</b></div>
+        <div class="stat"><span>Kills</span><b data-k="kills">-</b></div>
+        <div class="stat"><span>Kamers</span><b data-k="kamers">-</b></div>
+        <div class="stat wide"><span>Baas</span><b data-k="baas">-</b></div>
+        <div class="stat"><span>Spelers</span><b data-k="spelers">-</b></div>
+        <div class="stat"><span>FPS / ping</span><b data-k="net">-</b></div>
+      </div>
+      <div class="acts" id="acts">
+        <button type="button" data-gift="vol" title="Volle HP en volle saus">Volle HP + saus</button>
+        <button type="button" data-gift="goud100">+100 goud</button>
+        <button type="button" data-gift="goud500">+500 goud</button>
+        <button type="button" data-gift="fles" title="Een Frikandel-Smoothie (HP-fles)">Frikandel-Smoothie</button>
+        <button type="button" data-gift="revive" title="Staat één keer op uit de dood">Noodrantsoen</button>
+        <button type="button" data-gift="schild" title="30 seconden onkwetsbaar">30 s onkwetsbaar</button>
+        <form class="msg" id="msgForm" autocomplete="off">
+          <input id="msgIn" maxlength="64" placeholder="Bericht aan de speler (komt in beeld als banner)">
+          <button type="submit" id="msgBtn">Stuur bericht</button>
+        </form>
+      </div>
+      <div class="log" id="log"></div>
+    </section>
+  </div>
+</div>
+<div class="toasts" id="toasts"></div>
+
+<script src="/speel/frietchinees-legacy/js/lib/peerjs.min.js"></script>
+<script>
+(function () {
+  'use strict';
+  // Moet gelijk zijn aan MAKER in /speel/frietchinees-legacy/js/net/kijk.js
+  const MAKER = 'frietlegacy-maker-bs7k2q';
+
+  const $ = (id) => document.getElementById(id);
+  const players = [];            // vaste volgorde: wie er het eerst was staat bovenaan
+  let selected = null;
+  let peer = null;
+  let pingTimer = null;
+
+  const STATES = {
+    TITLE_SCREEN: 'Titelscherm', LINEAGE_SELECTION: 'Kiest een erfgenaam', MANOR_HUB: 'In het voorhof',
+    CASTLE_RUN: 'In het kasteel', SCHAAK_TEST: 'Aan het schaken', ENDING_CREDITS: 'Aftiteling',
+    DEATH_SCREEN: 'Dood', COOP_GUEST: 'Speelt mee bij iemand'
+  };
+  const fmtTijd = (s) => { s = s | 0; const m = Math.floor(s / 60); return (m < 60 ? m : Math.floor(m / 60) + ':' + String(m % 60).padStart(2, '0')) + ':' + String(s % 60).padStart(2, '0'); };
+  const klok = () => new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const naamVan = (p) => p.naam || 'Naamloos ' + p.nr;
+  const waar = (st) => {
+    if (!st) return '-';
+    let w = STATES[st.s] || st.s || '-';
+    if (st.s === 'CASTLE_RUN' && st.gebied) w = st.gebied;
+    if (st.dood) w += ' (dood)';
+    if (st.pauze) w += ' (pauze)';
+    if (st.weg) w += ' (ander tabblad)';
+    return w;
+  };
+
+  // ---------- log & meldingen ----------
+  function log(txt, cls) {
+    const el = $('log');
+    const d = document.createElement('div');
+    if (cls) d.className = cls;
+    const t = document.createElement('time');
+    t.textContent = klok();
+    d.appendChild(t);
+    d.appendChild(document.createTextNode(txt));
+    // nieuwste bovenaan, binnen het vak. Ben je naar beneden gescrold om iets terug te lezen, dan blijft wat je leest staan.
+    const top = el.scrollTop;
+    el.insertBefore(d, el.firstChild);
+    if (top > 0) el.scrollTop = top + d.offsetHeight;
+    while (el.children.length > 200) el.lastChild.remove();
+  }
+  function toast(txt) {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = txt;
+    $('toasts').appendChild(t);
+    setTimeout(() => t.remove(), 4200);
+  }
+  let actx = null;
+  function pling() {
+    if (!$('optPing').checked) return;
+    try {
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = 'triangle';
+      o.frequency.setValueAtTime(880, actx.currentTime);
+      o.frequency.setValueAtTime(1320, actx.currentTime + 0.09);
+      g.gain.setValueAtTime(0.0001, actx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.25, actx.currentTime + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.35);
+      o.connect(g).connect(actx.destination);
+      o.start(); o.stop(actx.currentTime + 0.4);
+    } catch (e) { /* geen geluid, ook goed */ }
+  }
+  document.addEventListener('pointerdown', () => { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch (e) { /* */ } }, { once: true });
+
+  function setPill(cls, txt) { $('pill').className = 'pill ' + cls; $('pillTxt').textContent = txt; }
+  function telling() {
+    const n = players.filter((p) => p.online).length;
+    $('count').textContent = n === 1 ? '1 speler' : n + ' spelers';
+    document.title = (n ? '(' + n + ') ' : '') + 'Frietkeuken';
+    $('opruimen').disabled = !players.some((p) => !p.online);
+    $('empty').classList.toggle('hidden', players.length > 0);
+  }
+
+  // ---------- verbinding als makerpagina ----------
+  function open() {
+    setPill('busy', 'Verbinden...');
+    try { if (peer) peer.destroy(); } catch (e) { /* */ }
+    const pr = peer = new Peer(MAKER, { debug: 0 });
+    pr.on('open', () => { if (peer === pr) { setPill('ok', 'Online: spelers vinden je'); log('Frietkeuken open. Spelers die meekijken aan hebben, melden zich vanzelf.', 'w'); } });
+    pr.on('connection', onPlayer);
+    pr.on('call', onCall);
+    pr.on('disconnected', () => {
+      if (peer !== pr || pr.destroyed) return;
+      setPill('busy', 'Opnieuw verbinden...');
+      setTimeout(() => { try { if (peer === pr && !pr.destroyed) pr.reconnect(); } catch (e) { /* */ } }, 2500);
+    });
+    pr.on('error', (e) => {
+      if (peer !== pr) return;
+      const type = (e && e.type) || 'onbekend';
+      if (type === 'unavailable-id') {
+        // net herladen (de oude naam is nog even bezet), of open in een ander tabblad
+        setPill('bad', 'Al open ergens anders');
+        log('De frietkeuken staat al open in een ander tabblad of op een ander apparaat. Over 10 tellen probeer ik het opnieuw.', 'r');
+        try { pr.destroy(); } catch (e2) { /* */ }
+        setTimeout(() => { if (peer === pr) open(); }, 10000);
+      } else if (type === 'network' || type === 'server-error' || type === 'socket-error' || type === 'socket-closed') {
+        setPill('bad', 'Geen verbinding');
+        try { pr.destroy(); } catch (e2) { /* */ }
+        setTimeout(() => { if (peer === pr) open(); }, 5000);
+      } else if (type !== 'peer-unavailable') {
+        log('Fout: ' + type, 'r');
+      }
+    });
+  }
+
+  let teller = 0;
+  function onPlayer(conn) {
+    // dezelfde speler die even weg was (bijv. verbinding kwijt): zijn kaart hergebruiken
+    const oud = players.find((x) => x.id === conn.peer);
+    if (oud) {
+      try { if (oud.conn && oud.conn !== conn) oud.conn.close(); } catch (e) { /* */ }
+      oud.conn = conn;
+      conn.on('open', () => {
+        oud.online = true; oud.lastSeen = Date.now(); oud.wegOm = '';
+        tekenKaart(oud); telling();
+        log(naamVan(oud) + ' is er weer', 'g');
+        if (selected === oud) { send(oud, { t: 'kijk', aan: true }); oud.watching = true; tekenPaneel(); }
+        else if (!selected || !selected.online) kies(oud);
+      });
+      conn.on('data', (d) => { if (oud.conn === conn) onData(oud, d); });
+      const weg2 = () => { if (oud.conn === conn) oud.weg(); };
+      conn.on('close', weg2);
+      conn.on('error', weg2);
+      return;
+    }
+    const p = { id: conn.peer, conn, nr: ++teller, naam: '', v: '', online: false, stat: null, sinds: Date.now(), watching: false, lastSeen: Date.now() };
+    p.naam = String((conn.metadata && conn.metadata.naam) || '').slice(0, 14);
+    conn.on('open', () => {
+      p.online = true;
+      players.push(p);
+      maakKaart(p);
+      telling();
+      log(naamVan(p) + ' speelt nu (versie ' + ((conn.metadata && conn.metadata.v) || '?') + ')', 'g');
+      toast(naamVan(p) + ' is aan het spelen');
+      pling();
+      if (!selected || !selected.online) kies(p);
+    });
+    conn.on('data', (d) => { if (p.conn === conn) onData(p, d); });
+    const weg = () => {
+      if (!p.online) return;
+      p.online = false;
+      p.watching = false;
+      p.wegOm = klok();
+      tekenKaart(p);
+      telling();
+      log(naamVan(p) + ' is gestopt', 'r');
+      if (selected === p) { toonBeeld(null); tekenPaneel(); }
+    };
+    p.weg = weg;
+    conn.on('close', () => { if (p.conn === conn) weg(); });
+    conn.on('error', () => { if (p.conn === conn) weg(); });
+  }
+
+  function onData(p, d) {
+    if (!d || typeof d !== 'object') return;
+    p.lastSeen = Date.now();
+    if (d.t === 'hallo') {
+      if (d.naam && !p.naam) { p.naam = String(d.naam).slice(0, 14); tekenKaart(p); }
+      p.scherm = d.scherm || '';
+    } else if (d.t === 'stat') {
+      const oud = p.stat;
+      p.stat = d;
+      if (oud && oud.s !== d.s && d.s === 'DEATH_SCREEN') log(naamVan(p) + ' is dood' + (oud.erf ? ' (' + oud.erf + ')' : ''), 'r');
+      if (oud && !oud.baas && d.baas) log(naamVan(p) + ' vecht tegen ' + d.baas, 'p');
+      if (oud && oud.gebied !== d.gebied && d.gebied && d.s === 'CASTLE_RUN') log(naamVan(p) + ' is nu in ' + d.gebied);
+      tekenKaart(p);
+      if (p === selected) tekenPaneel();
+    } else if (d.t === 'cadeau-ok') {
+      log((d.ok ? 'Cadeau aangekomen bij ' : 'Cadeau lukte niet bij ') + naamVan(p) + ': ' + (d.tekst || d.kind), d.ok ? 'g' : 'r');
+      toast(d.ok ? 'Cadeau aangekomen' : 'Lukte niet: ' + (d.tekst || ''));
+    } else if (d.t === 'bericht-ok') {
+      log('Bericht staat bij ' + naamVan(p) + ' in beeld (of zodra hij in het kasteel of voorhof is)', 'g');
+    } else if (d.t === 'pong') {
+      p.ping = Math.round(performance.now() - (d.id || 0));
+      if (p === selected) tekenPaneel();
+    } else if (d.t === 'kijk-fout') {
+      log(naamVan(p) + ': ' + (d.tekst || 'beeld delen lukt niet'), 'r');
+      $('ph').innerHTML = '<b>Geen beeld</b><span></span>';
+      $('ph').lastChild.textContent = d.tekst || '';
+    } else if (d.t === 'weg') {
+      try { p.conn.close(); } catch (e) { /* */ }
+      p.weg();
+    }
+  }
+
+  function send(p, o) { if (p && p.online && p.conn && p.conn.open) { try { p.conn.send(o); return true; } catch (e) { /* */ } } return false; }
+
+  // ---------- beeld ----------
+  function onCall(call) {
+    const p = players.find((x) => x.id === call.peer);
+    if (!p || p !== selected) { try { call.close(); } catch (e) { /* */ } return; }
+    call.answer();
+    if (p.call && p.call !== call) { try { p.call.close(); } catch (e) { /* */ } }
+    p.call = call;
+    call.on('stream', (st) => { if (selected === p) toonBeeld(st); });
+    call.on('close', () => { if (p.call === call) { p.call = null; if (selected === p) toonBeeld(null); } });
+  }
+
+  function toonBeeld(stream) {
+    const v = $('video');
+    if (stream) {
+      v.srcObject = stream;
+      const pl = v.play();
+      if (pl && pl.catch) pl.catch(() => {});
+      $('ph').classList.add('hidden');
+      $('liveTag').classList.remove('uit');
+    } else {
+      v.srcObject = null;
+      $('liveTag').classList.add('uit');
+      $('ph').classList.remove('hidden');
+      if (!selected) $('ph').innerHTML = '<b>Geen speler gekozen</b><span>Klik links op een speler om mee te kijken.</span>';
+      else if (!selected.online) $('ph').innerHTML = '<b>Gestopt</b><span>Deze speler is niet meer aan het spelen.</span>';
+      else $('ph').innerHTML = '<b>Beeld laden...</b><span>Even geduld, de verbinding wordt opgezet.</span>';
+    }
+  }
+
+  function kies(p) {
+    if (selected === p) return;
+    const vorige = selected;
+    if (vorige) {
+      send(vorige, { t: 'kijk', aan: false });
+      vorige.watching = false;
+      if (vorige.call) { try { vorige.call.close(); } catch (e) { /* */ } vorige.call = null; }
+    }
+    selected = p;
+    if (vorige) tekenKaart(vorige);
+    toonBeeld(null);
+    if (p && p.online) {
+      send(p, { t: 'kijk', aan: true });
+      p.watching = true;
+      log('Je kijkt nu mee met ' + naamVan(p), 'w');
+    }
+    if (p) tekenKaart(p);
+    tekenPaneel();
+  }
+
+  // ---------- lijst ----------
+  function maakKaart(p) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'card';
+    b.innerHTML = '<span class="c-name"></span><span class="c-tag"></span><span class="c-state"></span><span class="c-gold"></span><span class="c-hp"><i></i></span>';
+    b.addEventListener('click', () => kies(p));
+    p.el = b;
+    p.els = { name: b.children[0], tag: b.children[1], state: b.children[2], gold: b.children[3], hp: b.children[4].firstChild };
+    $('list').appendChild(b);                       // altijd onderaan erbij: de rest blijft staan
+    tekenKaart(p);
+  }
+
+  // Alleen tekst en breedtes aanpassen, nooit de kaart opnieuw opbouwen.
+  function zet(el, txt) { if (el.textContent !== txt) el.textContent = txt; }
+  function tekenKaart(p) {
+    if (!p.el) return;
+    const st = p.stat || {};
+    p.el.classList.toggle('sel', p === selected);
+    p.el.classList.toggle('off', !p.online);
+    p.el.classList.toggle('watch', p.online && p === selected);
+    zet(p.els.name, naamVan(p) + (st.erf ? ' · ' + st.erf : ''));
+    zet(p.els.tag, !p.online ? 'weg ' + (p.wegOm || '').slice(0, 5) : p === selected ? 'live' : fmtTijd((Date.now() - p.sinds) / 1000));
+    zet(p.els.state, waar(st));
+    zet(p.els.gold, st.goud != null ? st.goud + ' goud' : '');
+    p.els.hp.style.width = st.maxHP ? Math.round((st.hp / st.maxHP) * 100) + '%' : '0%';
+  }
+  setInterval(() => {
+    const nu = Date.now();
+    for (const p of players) {
+      if (p.online && nu - p.lastSeen > 70000) { try { p.conn.close(); } catch (e) { /* */ } p.weg && p.weg(); continue; }
+      if (p.online && p !== selected) tekenKaart(p);
+    }
+  }, 1000);
+
+  $('opruimen').addEventListener('click', () => {
+    for (let i = players.length - 1; i >= 0; i--) {
+      const p = players[i];
+      if (p.online) continue;
+      if (p.el) p.el.remove();
+      players.splice(i, 1);
+      if (selected === p) { selected = null; toonBeeld(null); tekenPaneel(); }
+    }
+    telling();
+  });
+
+  // ---------- paneel ----------
+  const K = {};
+  document.querySelectorAll('[data-k]').forEach((el) => { K[el.dataset.k] = el; });
+  function tekenPaneel() {
+    const p = selected, st = (p && p.stat) || {};
+    const leeg = !p;
+    zet(K.erf, leeg ? '-' : (st.erf || naamVan(p)));
+    zet(K.klasse, st.klasse || '-');
+    zet(K.waar, leeg ? '-' : waar(st));
+    zet(K.hp, st.maxHP ? st.hp + ' / ' + st.maxHP : '-');
+    zet(K.mp, st.maxMP ? st.mp + ' / ' + st.maxMP : '-');
+    K.hpBar.style.width = st.maxHP ? Math.round((st.hp / st.maxHP) * 100) + '%' : '0%';
+    K.mpBar.style.width = st.maxMP ? Math.round((st.mp / st.maxMP) * 100) + '%' : '0%';
+    zet(K.goud, st.goud != null ? String(st.goud) : '-');
+    zet(K.tijd, st.tijd != null ? fmtTijd(st.tijd) : '-');
+    zet(K.kills, st.kills != null ? String(st.kills) : '-');
+    zet(K.kamers, st.kamers != null ? String(st.kamers) : '-');
+    zet(K.baas, st.baas || '-');
+    zet(K.spelers, st.spelers ? String(st.spelers) : '-');
+    zet(K.net, leeg ? '-' : (st.fps || '-') + ' / ' + (p.ping != null ? p.ping + ' ms' : '-'));
+    zet($('who'), leeg ? 'Niemand gekozen' : 'Je kijkt naar ' + naamVan(p) + (p.online ? '' : ' (gestopt)') + (p.online && st.s ? ' · ' + (st.pad ? 'controller' : 'toetsenbord') : '') + (p.scherm ? ' · ' + p.scherm : ''));
+    const kan = !!(p && p.online);
+    const inKasteel = kan && st.s === 'CASTLE_RUN' && !st.dood;
+    document.querySelectorAll('[data-gift]').forEach((b) => { b.disabled = !inKasteel; });
+    $('msgBtn').disabled = !kan;
+  }
+
+  document.querySelectorAll('[data-gift]').forEach((b) => b.addEventListener('click', () => {
+    if (!selected) return;
+    if (send(selected, { t: 'cadeau', kind: b.dataset.gift })) log('Cadeau verstuurd naar ' + naamVan(selected) + ': ' + b.textContent, 'p');
+  }));
+  $('msgForm').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const txt = $('msgIn').value.trim();
+    if (!txt || !selected) return;
+    if (send(selected, { t: 'bericht', tekst: txt })) { log('Bericht aan ' + naamVan(selected) + ': "' + txt + '"', 'p'); $('msgIn').value = ''; }
+  });
+
+  // ping naar wie je bekijkt
+  pingTimer = setInterval(() => { if (selected) send(selected, { t: 'ping', id: performance.now() }); }, 4000);
+
+  // ---------- beeldknoppen ----------
+  $('btnGeluid').addEventListener('click', () => {
+    const v = $('video');
+    v.muted = !v.muted;
+    $('btnGeluid').textContent = v.muted ? 'Geluid: uit' : 'Geluid: aan';
+    if (!v.muted) { const pl = v.play(); if (pl && pl.catch) pl.catch(() => {}); }
+  });
+  const full = () => { const s = $('screen'); if (document.fullscreenElement) document.exitFullscreen(); else if (s.requestFullscreen) s.requestFullscreen(); };
+  $('btnFull').addEventListener('click', full);
+  $('video').addEventListener('dblclick', full);
+
+  // netjes afmelden, zodat de naam direct vrij is als je herlaadt
+  window.addEventListener('pagehide', () => { try { for (const p of players) send(p, { t: 'kijk', aan: false }); if (peer) peer.destroy(); } catch (e) { /* */ } });
+
+  telling();
+  tekenPaneel();
+  if (!window.Peer) { setPill('bad', 'PeerJS laadt niet'); return; }
+  open();
+})();
+</script>
+</body>
+</html>

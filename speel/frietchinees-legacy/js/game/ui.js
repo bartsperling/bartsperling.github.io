@@ -144,7 +144,7 @@
           // browsers laten volledig scherm alleen toe na een klik of toets, niet na een controllerknop
           if (!was && I.padMode()) setTimeout(() => { if (!UI.isFullscreen()) this.say('Met een controller mag dat niet van de browser: druk op F11.'); }, 300);
         } },
-        { label: 'Meekijken', disabled: () => !!window.FL_PUBLIEK, value: () => (window.FL_PUBLIEK ? 'Niet op de website' : S().meekijken ? 'Aan' + (S().kijkNaam ? ' (' + S().kijkNaam + ')' : '') : 'Uit'), adjust: () => { if (FL.Kijk) FL.Kijk.setEnabled(!S().meekijken); }, action: () => { if (FL.Kijk) FL.Kijk.showIntro(); } },
+        { label: 'Meekijken', value: () => (FL.Kijk ? FL.Kijk.label() : 'Uit'), adjust: () => { if (FL.Kijk) FL.Kijk.setEnabled(!S().meekijken); }, action: () => { if (FL.Kijk) FL.Kijk.setEnabled(!S().meekijken); } },
         { label: 'Besturing bekijken', action: () => { this.page = 'controls'; } },
         { label: 'Save exporteren (.json)', disabled: () => !FL.Save.has(), action: () => this.say(FL.Save.exportFile() ? 'Save gedownload.' : 'Geen save om te exporteren.') },
         { label: 'Save importeren (.json)', action: () => FL.Save.importDialog((err, s) => this.say(err ? 'Import mislukt: ' + err.message : 'Save geladen — generatie ' + s.generation + '.')) },

@@ -79,7 +79,8 @@
   function pollPad() {
     padPrev = padNow;
     padNow = {};
-    const list = navigator.getGamepads ? navigator.getGamepads() : [];
+    // staat de meekijk-vraag open, dan is die van de controller (zie net/kijk.js)
+    const list = FL.Kijk && FL.Kijk.blocking && FL.Kijk.blocking() ? [] : (navigator.getGamepads ? navigator.getGamepads() : []);
     const n = Math.max(list.length, pads.length);
     for (let i = 0; i < n; i++) {
       const st = pads[i] || (pads[i] = { now: {}, prev: {} });

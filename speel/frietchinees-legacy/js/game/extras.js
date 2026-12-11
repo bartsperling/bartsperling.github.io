@@ -1029,6 +1029,9 @@
       } else if (kind === 'fles') {
         run.inv.hp = Math.min(3, run.inv.hp + 1);
         tekst = 'Een Frikandel-Smoothie (toets 1).';
+      } else if (kind === 'schild') {
+        pl.iframes = Math.max(pl.iframes || 0, 30);
+        tekst = 'Een halve minuut onkwetsbaar!';
       } else {
         return { ok: false, tekst: 'onbekend cadeau' };
       }

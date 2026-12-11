@@ -105,3 +105,32 @@ body {
 .kijk-kaart button.kijk-nee { color: #e8e0d0; background: #3a2450; }
 .kijk-kaart button:hover { filter: brightness(1.12); }
 .kijk-kaart small { display: block; margin-top: 12px; color: #8a8090; }
+
+/* meekijken: klein label zolang de maker live kijkt (buiten het spelbeeld, verschuift niets) */
+#kijkLive {
+  position: fixed;
+  top: 8px;
+  right: 10px;
+  padding: 3px 8px 3px 20px;
+  font-size: 12px;
+  font-weight: bold;
+  color: #fff;
+  background: rgba(20, 8, 12, 0.72);
+  border: 1px solid #ff3b30;
+  pointer-events: none;
+  z-index: 5;
+}
+#kijkLive::before {
+  content: "";
+  position: absolute;
+  left: 7px;
+  top: 50%;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: #ff3b30;
+  animation: kijkPuls 1.2s ease-in-out infinite;
+}
+#kijkLive.hidden { display: none; }
+@keyframes kijkPuls { 50% { opacity: 0.25; } }
