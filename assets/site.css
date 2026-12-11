@@ -544,9 +544,10 @@ body::after { animation: wipe-off .7s cubic-bezier(.7, 0, .2, 1) both; }
 /* Phones: films in a tidy 2-column grid of square tiles (the previews are square), the last odd one full width. */
 @media (max-width: 860px) {
   .films { grid-template-columns: 1fr 1fr; }
-  .films .film, .films .film:nth-child(n) { grid-column: auto; }
+  /* !important: beats the desktop span rules (3n+1 etc.), which have a higher specificity. */
+  .films .film { grid-column: auto !important; }
   .films .film .media, .films .film:nth-child(n) .media { aspect-ratio: 1 / 1; height: auto; }
-  .films .film:nth-child(odd):last-child { grid-column: 1 / -1; }
+  .films .film:nth-child(odd):last-child { grid-column: 1 / -1 !important; }
   .films .film:nth-child(odd):last-child .media { aspect-ratio: 2 / 1; }
   .films .film-meta { padding: 12px 20px 22px; gap: 3px; }
   .films .film-meta .t1 { font-size: 15px; }
