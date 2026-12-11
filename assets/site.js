@@ -71,8 +71,8 @@
     };
     const loop = (now) => {
       raf = requestAnimationFrame(loop);
-      if (now - last < 1000 / 30 - 1) return; // 30 fps, like the rest of the site
-      t += 1 / 30; last = now;
+      // every screen frame: smooth on 60 and 120 Hz screens
+      t += Math.min(0.05, (now - last) / 1000 || 1 / 60); last = now;
       drawLines();
     };
     new ResizeObserver(() => { size(); drawLines(); }).observe(canvas);
@@ -149,8 +149,8 @@
     };
     const loop = (now) => {
       raf = requestAnimationFrame(loop);
-      if (now - last < 1000 / 30 - 1) return; // 30 fps, like the rest of the site
-      t += 1 / 30; last = now;
+      // every screen frame: smooth on 60 and 120 Hz screens
+      t += Math.min(0.05, (now - last) / 1000 || 1 / 60); last = now;
       draw();
     };
     new ResizeObserver(() => { size(); draw(); }).observe(vf);
