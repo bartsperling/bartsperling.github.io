@@ -533,3 +533,5 @@ body::after { animation: wipe-off .7s cubic-bezier(.7, 0, .2, 1) both; }
 }
 .title-word { font-size: clamp(40px, 6.8vw, 210px); } @media (max-width: 860px) { .title-word { font-size: 8.4vw; } }
 @media (max-width: 860px) { .panel:first-child .panel-meta { left: 16px; } }
+/* Mobile: long page titles (Promotional & Branded) wrap onto two lines instead of running off screen. */
+@media (max-width: 860px) { .title-word { white-space: normal; text-wrap: balance; max-width: 100%; } }
