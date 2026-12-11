@@ -178,8 +178,9 @@
     tiles.forEach((el) => io.observe(el));
   }
 
-  // ─── Featured film: plays by itself while it is on screen ───
-  if (!calm && 'IntersectionObserver' in window) {
+  // ─── Featured film: on hover screens it shows its still like the rest and plays on hover (v8).
+  // On touch screens (no hover) it plays by itself while it is on screen. ───
+  if (!canHover && !calm && 'IntersectionObserver' in window) {
     const auto = new IntersectionObserver((entries) => entries.forEach((e) => (e.isIntersecting ? on(e.target) : off(e.target))), { threshold: 0.35 });
     $$('[data-autoplay]').forEach((el) => {
       auto.observe(el);
@@ -287,20 +288,20 @@
   addEventListener('pageshow', (e) => { if (e.persisted) { root.classList.remove('is-leaving'); if (portal) delete portal.dataset.focus; } });
 })();
 
-// v7: no stills. A tile's video loads as it comes into view and fades in once its first frame is there.
+// v8: a sharp still shows like a photo; the video fades in only while it plays (hover, or in view on
+// touch screens) and fades back to the still when it stops. On hover screens the clip preloads when it
+// comes into view, so it starts at once.
 (() => {
   const vids = [...document.querySelectorAll('.media video')];
-  const show = (v) => v.classList.add('on');
   vids.forEach((v) => {
-    v.addEventListener('loadeddata', () => show(v), { once: true });
-    v.addEventListener('playing', () => show(v), { once: true });
-    if (v.readyState >= 2) show(v);
+    v.addEventListener('playing', () => v.classList.add('on'));
+    v.addEventListener('pause', () => v.classList.remove('on'));
   });
-  if ('IntersectionObserver' in window) {
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches && 'IntersectionObserver' in window) {
     const io = new IntersectionObserver((es) => es.forEach((e) => {
       if (!e.isIntersecting) return;
       const v = e.target; io.unobserve(v);
-      if (v.preload === 'none') { v.preload = 'auto'; v.load(); }
+      if (v.preload === 'none') v.preload = 'auto';
     }), { rootMargin: '200px 0px' });
     vids.forEach((v) => io.observe(v));
   }

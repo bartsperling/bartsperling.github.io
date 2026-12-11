@@ -535,8 +535,7 @@ body::after { animation: wipe-off .7s cubic-bezier(.7, 0, .2, 1) both; }
 @media (max-width: 860px) { .panel:first-child .panel-meta { left: 16px; } }
 /* Mobile: long page titles (Promotional & Branded) wrap onto two lines instead of running off screen. */
 @media (max-width: 860px) { .title-word { white-space: normal; text-wrap: balance; max-width: 100%; } }
-/* v7 (his call, 2026-12-11): no stills. Tiles start empty and the video fades in once it has a frame. */
-.media .poster { display: none; }
+/* v8 (his call, 2026-12-11): sharp stills again, the video fades over them while it plays. */
 .media video { opacity: 0; transition: opacity .9s var(--ease), filter .6s var(--ease), transform 1.2s var(--ease); }
 .media video.on { opacity: 1; }
 /* Self-hosted films in the viewer (vertical ones letterbox inside the 16:9 frame). */
