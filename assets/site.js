@@ -271,3 +271,22 @@
   // Coming back with the back button restores a frozen page: clear the leaving state.
   addEventListener('pageshow', (e) => { if (e.persisted) { root.classList.remove('is-leaving'); if (portal) delete portal.dataset.focus; } });
 })();
+
+// v7: no stills. A tile's video loads as it comes into view and fades in once its first frame is there.
+(() => {
+  const vids = [...document.querySelectorAll('.media video')];
+  const show = (v) => v.classList.add('on');
+  vids.forEach((v) => {
+    v.addEventListener('loadeddata', () => show(v), { once: true });
+    v.addEventListener('playing', () => show(v), { once: true });
+    if (v.readyState >= 2) show(v);
+  });
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((es) => es.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const v = e.target; io.unobserve(v);
+      if (v.preload === 'none') { v.preload = 'auto'; v.load(); }
+    }), { rootMargin: '200px 0px' });
+    vids.forEach((v) => io.observe(v));
+  }
+})();
