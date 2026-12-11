@@ -535,8 +535,21 @@ body::after { animation: wipe-off .7s cubic-bezier(.7, 0, .2, 1) both; }
 @media (max-width: 860px) { .panel:first-child .panel-meta { left: 16px; } }
 /* Mobile: long page titles (Promotional & Branded) wrap onto two lines instead of running off screen. */
 @media (max-width: 860px) { .title-word { white-space: normal; text-wrap: balance; max-width: 100%; } }
-/* v8 (his call, 2026-12-11): sharp stills again, the video fades over them while it plays. */
 .media video { opacity: 0; transition: opacity .9s var(--ease), filter .6s var(--ease), transform 1.2s var(--ease); }
 .media video.on { opacity: 1; }
 /* Self-hosted films in the viewer (vertical ones letterbox inside the 16:9 frame). */
 .viewer-frame video { width: 100%; height: 100%; display: block; object-fit: contain; background: #000; }
+/* v9 (his call, 2026-12-11): no stills at all. Tiles stay empty until their video plays, then it fades in. */
+.media .poster { display: none; }
+/* Phones: films in a tidy 2-column grid of square tiles (the previews are square), the last odd one full width. */
+@media (max-width: 860px) {
+  .films { grid-template-columns: 1fr 1fr; }
+  .films .film, .films .film:nth-child(n) { grid-column: auto; }
+  .films .film .media, .films .film:nth-child(n) .media { aspect-ratio: 1 / 1; height: auto; }
+  .films .film:nth-child(odd):last-child { grid-column: 1 / -1; }
+  .films .film:nth-child(odd):last-child .media { aspect-ratio: 2 / 1; }
+  .films .film-meta { padding: 12px 20px 22px; gap: 3px; }
+  .films .film-meta .t1 { font-size: 15px; }
+  .films .film-meta .t2 { font-size: 11px; }
+  .films .film-play { display: none; }
+}

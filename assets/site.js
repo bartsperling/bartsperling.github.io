@@ -161,11 +161,11 @@
     if (calm) draw(); else raf = requestAnimationFrame(loop);
   }
 
-  // ─── Hover to play. On touch screens: play whatever is in view. ───
+  // ─── v9: no stills. Every tile's video loads and plays by itself while it is in view, and fades in
+  // once it really plays (see the block at the end). Hover / being in view only brings the colour. ───
   const tiles = $$('[data-hover]');
-  const on = (el) => { el.classList.add('is-live'); play($('video', el)); };
-  const off = (el) => { el.classList.remove('is-live'); stop($('video', el)); };
-
+  const on = (el) => el.classList.add('is-live');
+  const off = (el) => el.classList.remove('is-live');
   if (canHover) {
     tiles.forEach((el) => {
       el.addEventListener('pointerenter', () => on(el));
@@ -173,19 +173,9 @@
       el.addEventListener('focus', () => on(el));
       el.addEventListener('blur', () => off(el));
     });
-  } else if (!calm && 'IntersectionObserver' in window) {
+  } else if ('IntersectionObserver' in window) {
     const io = new IntersectionObserver((entries) => entries.forEach((e) => (e.isIntersecting ? on(e.target) : off(e.target))), { threshold: 0.6 });
     tiles.forEach((el) => io.observe(el));
-  }
-
-  // ─── Featured film: on hover screens it shows its still like the rest and plays on hover (v8).
-  // On touch screens (no hover) it plays by itself while it is on screen. ───
-  if (!canHover && !calm && 'IntersectionObserver' in window) {
-    const auto = new IntersectionObserver((entries) => entries.forEach((e) => (e.isIntersecting ? on(e.target) : off(e.target))), { threshold: 0.35 });
-    $$('[data-autoplay]').forEach((el) => {
-      auto.observe(el);
-      el.addEventListener('pointerleave', () => setTimeout(() => on(el), 0));
-    });
   }
 
   // ─── Film viewer: YouTube (privacy-enhanced mode) only loads after a click ───
@@ -288,21 +278,27 @@
   addEventListener('pageshow', (e) => { if (e.persisted) { root.classList.remove('is-leaving'); if (portal) delete portal.dataset.focus; } });
 })();
 
-// v8: a sharp still shows like a photo; the video fades in only while it plays (hover, or in view on
-// touch screens) and fades back to the still when it stops. On hover screens the clip preloads when it
-// comes into view, so it starts at once.
+// v9: tiles start empty. A video loads when its tile comes near the screen, plays while it is in view
+// (paused off screen, so only what you see uses the processor) and fades in once it plays. With
+// reduced motion it does not play; its first frame fades in instead.
 (() => {
   const vids = [...document.querySelectorAll('.media video')];
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   vids.forEach((v) => {
-    v.addEventListener('playing', () => v.classList.add('on'));
-    v.addEventListener('pause', () => v.classList.remove('on'));
+    v.addEventListener('playing', () => v.classList.add('on'), { once: true });
+    if (calm) v.addEventListener('loadeddata', () => v.classList.add('on'), { once: true });
   });
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches && 'IntersectionObserver' in window) {
-    const io = new IntersectionObserver((es) => es.forEach((e) => {
-      if (!e.isIntersecting) return;
-      const v = e.target; io.unobserve(v);
-      if (v.preload === 'none') v.preload = 'auto';
-    }), { rootMargin: '200px 0px' });
-    vids.forEach((v) => io.observe(v));
-  }
+  if (!('IntersectionObserver' in window)) return;
+  const near = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    near.unobserve(e.target);
+    if (e.target.preload === 'none') e.target.preload = 'auto';
+  }), { rootMargin: '300px 0px' });
+  vids.forEach((v) => near.observe(v));
+  if (calm) return;
+  const seen = new IntersectionObserver((es) => es.forEach((e) => {
+    const v = e.target;
+    if (e.isIntersecting) { const p = v.play(); if (p) p.catch(() => {}); } else v.pause();
+  }), { threshold: 0.15 });
+  vids.forEach((v) => seen.observe(v));
 })();
