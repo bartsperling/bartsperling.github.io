@@ -192,17 +192,32 @@
   if (viewer) {
     const frame = $('.viewer-frame', viewer);
     const close = () => { viewer.close(); };
-    viewer.addEventListener('close', () => { frame.textContent = ''; });
+    viewer.addEventListener('close', () => { frame.textContent = ''; frame.style.aspectRatio = frame.style.width = frame.style.marginInline = ''; });
     $('.viewer-close', viewer).addEventListener('click', close);
     viewer.addEventListener('click', (e) => { if (e.target === viewer) close(); });
-    $$('.film[data-yt]').forEach((btn) => btn.addEventListener('click', () => {
-      const id = btn.dataset.yt;
-      if (!/^[\w-]{6,20}$/.test(id)) return;
-      const f = document.createElement('iframe');
-      f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`;
-      f.title = btn.dataset.title || 'Video';
-      f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      f.referrerPolicy = 'strict-origin-when-cross-origin';
+    $$('.film[data-yt], .film[data-src]').forEach((btn) => btn.addEventListener('click', () => {
+      const id = btn.dataset.yt, src = btn.dataset.src;
+      let f;
+      if (src && /^\/media\/full\/[\w-]+\.mp4$/.test(src)) {
+        // Self-hosted film (no YouTube version): plays from the site itself, loaded only on click.
+        f = document.createElement('video');
+        f.src = src; f.controls = true; f.autoplay = true; f.playsInline = true; f.preload = 'auto';
+        f.title = btn.dataset.title || 'Video';
+        f.addEventListener('loadedmetadata', () => {
+          const r = f.videoWidth / f.videoHeight;
+          if (!r || r >= 16 / 9) return;
+          // Taller than 16:9 (portrait socials): fit the frame to the film, within the screen height.
+          frame.style.aspectRatio = `${f.videoWidth} / ${f.videoHeight}`;
+          frame.style.width = `min(100%, calc(80vh * ${r.toFixed(4)}))`;
+          frame.style.marginInline = 'auto';
+        });
+      } else if (id && /^[\w-]{6,20}$/.test(id)) {
+        f = document.createElement('iframe');
+        f.src = `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1`;
+        f.title = btn.dataset.title || 'Video';
+        f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+        f.referrerPolicy = 'strict-origin-when-cross-origin';
+      } else return;
       frame.replaceChildren(f);
       $('.viewer-title', viewer).textContent = btn.dataset.title || '';
       stop($('video', btn));
