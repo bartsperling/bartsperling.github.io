@@ -554,3 +554,13 @@ body::after { animation: wipe-off .7s cubic-bezier(.7, 0, .2, 1) both; }
   .films .film-meta .t2 { font-size: 11px; }
   .films .film-play { display: none; }
 }
+
+/* ─── Contact easter egg: hold the portrait for 3 seconds and it dances ─── */
+.portrait[data-dance] { cursor: pointer; touch-action: pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; outline: none; }
+.portrait[data-dance] img { -webkit-user-drag: none; }
+.portrait-dance { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1; opacity: 0; pointer-events: none; filter: grayscale(.35) contrast(1.05); transition: opacity .3s var(--ease); }
+.portrait.is-dancing .portrait-dance { opacity: 1; transition-duration: .12s; }
+.hold-bar { position: absolute; left: 16px; right: 16px; bottom: 16px; height: 2px; z-index: 3; pointer-events: none; background: var(--gold); transform: scaleX(0); transform-origin: left; transition: transform .25s var(--ease); }
+.portrait.is-holding .hold-bar { transform: scaleX(1); transition: transform 3s linear; }
+.portrait[data-dance] .frame { transition: inset .25s var(--ease); }
+.portrait.is-holding .frame { inset: 30px; transition: inset 3s linear; }

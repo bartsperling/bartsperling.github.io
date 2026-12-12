@@ -302,3 +302,34 @@
   }), { threshold: 0.15 });
   vids.forEach((v) => seen.observe(v));
 })();
+
+// Contact easter egg: hold the portrait for 3 seconds (mouse, finger or space bar) and it does
+// Gangnam Style. A gold bar fills while you hold; let go early and nothing happens. The clip
+// starts and ends on the photo itself, so it slips back to the still when it is done.
+(() => {
+  const fig = document.querySelector('.portrait[data-dance]');
+  if (!fig) return;
+  const vid = fig.querySelector('video');
+  const HOLD = 3000;
+  let timer = 0, dancing = false;
+  const warm = () => { if (vid.preload === 'none') { vid.preload = 'auto'; vid.load(); } };
+  const dance = () => {
+    fig.classList.remove('is-holding');
+    dancing = true;
+    vid.currentTime = 0;
+    const p = vid.play();
+    if (p) p.catch(() => { dancing = false; });
+    fig.classList.add('is-dancing');
+  };
+  const start = () => { if (dancing) return; warm(); fig.classList.add('is-holding'); clearTimeout(timer); timer = setTimeout(dance, HOLD); };
+  const cancel = () => { clearTimeout(timer); fig.classList.remove('is-holding'); };
+  vid.addEventListener('ended', () => { fig.classList.remove('is-dancing'); dancing = false; });
+  fig.addEventListener('pointerenter', warm);
+  fig.addEventListener('pointerdown', (e) => { if (e.button === 0) start(); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach((t) => fig.addEventListener(t, cancel));
+  fig.addEventListener('contextmenu', (e) => e.preventDefault());
+  fig.addEventListener('dragstart', (e) => e.preventDefault());
+  fig.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); start(); } });
+  fig.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') cancel(); });
+  fig.addEventListener('blur', cancel);
+})();
