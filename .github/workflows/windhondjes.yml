@@ -2,7 +2,7 @@ name: Windhondjes bijwerken
 
 on:
   schedule:
-    - cron: '17 */6 * * *'   # elke 6 uur (UTC)
+    - cron: '23 2,8,14,20 * * *'   # elke 6 uur (UTC); tijden expliciet zodat GitHub de planning opnieuw registreert
   workflow_dispatch:          # handmatig: knop "Run workflow" op GitHub
 
 permissions:
