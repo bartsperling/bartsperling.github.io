@@ -293,7 +293,7 @@
     if (!e.isIntersecting) return;
     near.unobserve(e.target);
     if (e.target.preload === 'none') e.target.preload = 'auto';
-  }), { rootMargin: '300px 0px' });
+  }), { rootMargin: '800px 0px' });
   vids.forEach((v) => near.observe(v));
   if (calm) return;
   const seen = new IntersectionObserver((es) => es.forEach((e) => {
