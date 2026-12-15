@@ -131,10 +131,12 @@ def paged(u, base):
         out += new
     return out
 
+MISLUKT = set()  # hondpagina's die niet laadden: die honden blijven uit de vorige lijst staan
 def pmap(f, items):
     def safe(x):
         try: return f(x)
         except Exception as e:
+            if not isinstance(x, dict): MISLUKT.add(x if isinstance(x, str) else x[0])
             print('  overgeslagen:', x if isinstance(x, str) else x['u'] if isinstance(x, dict) else x[0], '-', type(e).__name__); return None
     with ThreadPoolExecutor(6) as ex: return list(ex.map(safe, items))
 
@@ -332,7 +334,7 @@ SOURCES = [('Greyhounds in Nood Nederland', ginn), ('Greyhounds Rescue Holland',
 # ---------------- foto's ----------------
 
 def fetch_img(d):
-    if not d['img']: return None
+    if not d.get('img'): return None
     name = hashlib.md5(d['img'].encode()).hexdigest()[:14] + '.webp'
     p = os.path.join(IMG, name)
     if not os.path.exists(p):
@@ -378,6 +380,10 @@ def main():
             for d in got: d['src'] = label
             if not got and any(d.get('src') == label for d in old.get('dogs', [])):
                 raise RuntimeError('0 honden gevonden, site waarschijnlijk veranderd')
+            have = {d['u'] for d in got}
+            keep = [d for d in old.get('dogs', []) if d.get('src') == label and d['u'] in MISLUKT and d['u'] not in have]
+            if keep: print(f'{label}: {len(keep)} bewaard uit vorige lijst (pagina laadde niet)')
+            got += keep
             report[label] = len(got); dogs += got
             print(f'{label}: {len(got)}')
         except Exception as e:
