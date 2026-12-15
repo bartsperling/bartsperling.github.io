@@ -1,124 +1,50 @@
-<!DOCTYPE html>
-<html lang="nl">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="robots" content="noindex, nofollow">
-<title>Windhonden zoeken een baasje</title>
-<meta name="claude:search" content="Een fotogalerij van windhonden (galgo's, greyhounds, lurchers en kruisingen) die nog vrij zijn voor vaste adoptie bij stichtingen en asielen in Nederland en België. Je filtert op waar de hond nu is, ras, geslacht en leeftijd, en hartjes favorieten. Elke kaart linkt naar de adoptiepagina van die hond.">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
+﻿<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>Windhondjes · Windhonden ter adoptie</title>
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#16130f);--ink:light-dark(#1a1714,#f4efe6);--sun:#ffc83d;--sunink:#1a1714;--card:light-dark(#fff,#221e19);--line:light-dark(#e9e2d6,#3a332b);--mute:light-dark(#6b6257,#b3a897);--red:light-dark(#d8352a,#ff6b5e);--chip:light-dark(#f5f0e7,#2b261f);--green:light-dark(#14663a,#5cc98a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
-a{color:inherit}button{font:inherit;color:inherit}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
-</head>
-<body>
-<style>
-header{background:var(--sun);color:var(--sunink);padding:28px 16px 22px}
-.wrap{max-width:1240px;margin:0 auto}
-h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
-header p{margin:0;max-width:62ch;font-size:16px}
-header .upd{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:14px}
-#refresh{min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--sunink);background:transparent;color:var(--sunink);font-weight:700;cursor:pointer}
-#refresh:disabled{opacity:.7}
-#news{display:flex;align-items:center;gap:14px;width:100%;margin-top:16px;padding:12px 16px;border:0;border-radius:16px;background:#14663a;color:#fff;text-align:left;cursor:pointer}
-#news[hidden]{display:none}
-#news .faces{display:flex;flex:none}
-#news .faces img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #14663a;margin-left:-14px;background:#e8dcc2}
-#news .faces img:first-child{margin-left:0}
-#news .tx{flex:1 1 auto;font-size:15px;line-height:1.35}
-#news .tx b{display:block;font-size:19px;font-weight:800}
-#news .go2{flex:none;font-weight:700;text-decoration:underline;text-underline-offset:3px}
-@media(max-width:560px){#news{flex-wrap:wrap;gap:8px 12px}#news .tx{flex-basis:100%}}
-#strip{display:flex;gap:6px;margin-top:18px;overflow:hidden;height:64px}
-#strip img{height:64px;width:64px;object-fit:cover;border-radius:50%;border:3px solid var(--sun);flex:none;margin-left:-14px;background:#e8dcc2}
-#strip img:first-child{margin-left:0}
-</style>
-<header><div class="wrap">
-<h1><span id="cnt">…</span> windhonden zoeken een baasje</h1>
-<p>Galgo's, greyhounds en lurchers van <span id="norg"></span> stichtingen en asielen in Nederland en België die nu nog vrij zijn voor vaste adoptie. Gereserveerde honden en honden in optie staan er niet in. Het grootste deel zit nog in Spanje en komt pas na adoptie hierheen; filter op <b>Waar nu</b> voor honden die al in NL of BE zijn.</p>
-<div class="upd"><span id="upd"></span><button id="refresh" type="button">Ververs</button></div>
-<button id="news" type="button" hidden></button>
-<div id="strip" aria-hidden="true"></div>
-</div></header>
-
-<style>
-#bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-#q{flex:1 1 220px;font-size:16px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--ink);min-height:44px}
-select{font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--chip);color:var(--ink);min-height:44px}
-#more{min-height:44px;padding:0 16px;border-radius:12px;border:1px solid var(--line);background:var(--chip);cursor:pointer}
-#filters{display:none;margin-top:10px;gap:12px;flex-direction:column}
-#filters.on{display:flex}
-.grp{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.grp b{font-size:13px;font-weight:500;color:var(--mute);width:84px}
-.chip{min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:var(--chip);cursor:pointer;font-size:14px}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-#status{font-size:14px;color:var(--mute);margin-top:8px}
-#reset{background:none;border:0;text-decoration:underline;cursor:pointer;color:var(--mute);font-size:14px;padding:4px}
-</style>
-<div id="bar"><div class="wrap">
-<div class="row">
-<input id="q" type="search" placeholder="Zoek op naam, ras, plaats…" aria-label="Zoeken">
-<select id="sort" aria-label="Sorteren">
-<option value="km">Al in NL/BE eerst</option>
-<option value="new">Nieuwste eerst</option>
-<option value="young">Jongste eerst</option>
-<option value="old">Oudste eerst</option>
-<option value="name">Naam A–Z</option>
-</select>
-<button id="more" aria-expanded="false">Filters</button>
-</div>
-<div id="filters">
-<div class="grp"><b>Waar nu</b><span data-f="size"></span></div><div class="grp"><b>Ras</b><span data-f="breed"></span></div>
-<div class="grp"><b>Leeftijd</b><span data-f="age"></span></div>
-<div class="grp"><b>Geslacht</b><span data-f="sex"></span></div>
-
-<div class="grp"><b>Overig</b><span data-f="misc"></span></div>
-</div>
-<div class="row" id="status"><span id="shown"></span><button id="reset" hidden>Filters wissen</button></div>
-</div></div>
-
-<style>
-main{padding:18px 16px 40px}
-#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:16px}
-.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
-.card>a{text-decoration:none;display:flex;flex-direction:column;flex:1}
-.ph{aspect-ratio:519/453;background:var(--chip);position:relative}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
-.badge{position:absolute;left:10px;top:10px;background:var(--sun);color:var(--sunink);font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px}
-.badge.res{background:#1a1714;color:#fff}
-.badges{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;right:60px}.badges .badge{position:static}
-.badge.new{background:#14663a;color:#fff;font-size:14px;font-weight:800}
-.card.new{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}
-.when{font-size:14px;color:var(--mute)}.card.new .when{color:var(--green);font-weight:700}
-.bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
-.nm{font-size:21px;font-weight:700;line-height:1.15;margin:0}
-.meta{font-size:14px;color:var(--mute)}
-.ds{font-size:14px;margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.tags{display:flex;gap:5px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
-.tags span{font-size:12px;padding:3px 8px;border-radius:99px;background:var(--chip)}
-.tags .no{color:var(--red)}
-.where{font-size:14px;font-weight:500}.where.in{color:var(--red)}.badge.here{background:#d8352a;color:#fff}footer ul{margin:6px 0 12px;padding-left:18px;columns:2 220px}footer a{color:inherit}
-.go{font-size:14px;font-weight:700;color:var(--red);margin-top:4px}
-.fav{position:absolute;right:8px;top:8px;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.92);cursor:pointer;display:grid;place-items:center;z-index:2}
-.fav svg{width:22px;height:22px;fill:none;stroke:#1a1714;stroke-width:2}
-.fav[aria-pressed=true] svg{fill:#d8352a;stroke:#d8352a}
-#empty{display:none;text-align:center;padding:60px 16px;color:var(--mute)}
-footer{border-top:1px solid var(--line);padding:20px 16px 40px;font-size:13px;color:var(--mute)}
-</style>
-<main><div class="wrap">
-<div id="grid"></div>
-<p id="empty">Geen windhond die hier helemaal aan voldoet. Haal een filter weg.</p>
-</div></main>
-<footer><div class="wrap" id="foot"></div></footer>
-
+*{box-sizing:border-box}body{margin:0;background:#faf9f4;color:#163f35;font:16px/1.5 "Segoe UI",Arial,sans-serif;--line:#d8dfd6;--green:#145441;--soft:#e2eee3;--dim:#536961}button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button,select,.search{background:white;border:1px solid var(--line);border-radius:14px;min-height:46px;padding:0 17px;font-size:15px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:9px}button:hover,select:hover,.search:focus-within{border-color:var(--green)}:focus-visible{outline:3px solid #d98439;outline-offset:3px}input:focus{outline:none}svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}a{color:inherit}p,h1,h2{margin:0}.wrap{width:min(92%,1320px);margin:auto}.row,nav,.logo,.meta,.line{display:flex;align-items:center;gap:12px}nav,.line{justify-content:space-between}nav{padding:21px 0}.logo{font:700 29px Georgia;letter-spacing:-1.3px;gap:9px}.logo svg{width:34px;height:34px;transform:rotate(-14deg);fill:var(--green);stroke:none}#saved{border-radius:50px}#saved span{background:var(--soft);border-radius:25px;padding:1px 8px;color:#174c3f}
+header{background:#e2ecdf;position:relative;overflow:hidden;border-radius:26px;isolation:isolate}.art{width:48%;height:100%;position:absolute;bottom:0;right:0;stroke:none;z-index:-1}.intro{padding:36px 4%;width:63%}h1{font:normal clamp(39px,4vw,62px)/1.04 Georgia;letter-spacing:-.05em;text-wrap:balance}h1 i{color:#327458}.intro p{margin:14px 0 21px;max-width:57ch;color:#37594d}.update{display:flex;align-items:center;gap:16px;flex-wrap:wrap}#refresh,.chip[aria-pressed=true],#saved[aria-pressed=true],#more[aria-expanded=true]{background:var(--green);color:white;border-color:var(--green)}#refresh:hover{background:#0d4033}#refresh:disabled{cursor:wait}#refresh:disabled svg{animation:spin 1s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}.stamp{font-size:13px;color:#436054;line-height:1.45}#feedback{font-weight:600;display:block}#feedback.error{color:#942f19}
+.tools{margin:25px 0 17px}.search{justify-content:start;flex:1;min-width:0;color:var(--dim)}input{border:none;background:none;width:100%;min-width:0;font-weight:400;color:#183d35}.tools>*{height:52px}select{max-width:100%;padding-right:10px}#filters{background:white;padding:14px 24px;border:1px solid var(--line);border-radius:20px;margin-bottom:16px}.grp{display:flex;align-items:center;padding:9px 0;gap:12px}.grp b{min-width:100px;font-size:14px}.grp span,.quick{display:flex;gap:7px;flex-wrap:wrap}.chip{border-radius:40px;padding:0 14px;min-height:38px;font-size:14px;font-weight:500}.line{margin:0 0 20px;flex-wrap:wrap}#shown{font-size:15px;font-weight:600}#reset{padding:0 4px;min-height:36px;text-decoration:underline;border:0;background:none;color:var(--green)}[hidden]{display:none!important}
+#grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}.card{position:relative;border-radius:21px;background:white;box-shadow:0 2px 6px #193c2910,0 0 0 1px #163f3510;transition:.2s}.card:hover{box-shadow:0 8px 25px #193c291c;transform:translateY(-3px)}.card a{text-decoration:none;display:flex;flex-direction:column;height:100%;border-radius:inherit}.ph{aspect-ratio:1.18;background:#e6e9df;overflow:hidden;border-radius:21px 21px 0 0;position:relative}.ph img{width:100%;height:100%;object-fit:cover;object-position:50% 35%}.badge,.fav{position:absolute;background:#fffef9;box-shadow:0 2px 8px #0001;border-radius:32px}.badge{display:flex;align-items:center;gap:4px;bottom:12px;left:12px;font-size:13px;padding:5px 10px;font-weight:600}.badge svg{width:16px;height:16px}.badge.here{background:#dcf4df;color:#104b37}.fav{z-index:1;right:12px;top:12px;width:42px;min-height:42px;border:0}.fav[aria-pressed=true] svg,#saved[aria-pressed=true] svg{fill:#e9705c;stroke:#e9705c}.bd{padding:17px 19px;display:flex;flex-direction:column;flex:1;overflow-wrap:anywhere}.nm{font:700 27px/1.1 Georgia;letter-spacing:-.8px}.meta{font-size:14px;margin:6px 0;color:var(--dim)}.org{font-size:13px;font-weight:600}.ds{margin:10px 0 0;font-size:14px;color:var(--dim);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.go{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;color:var(--green);margin-top:auto;padding-top:16px}.go svg{width:17px}.rule{margin:18px 0 0;font-size:14px;color:var(--dim)}#empty{text-align:center;padding:45px 0}footer{margin:36px auto;padding:24px 0 50px;border-top:1px solid var(--line);font-size:14px;color:var(--dim)}footer ul{columns:2}footer p{max-width:90ch}
+@media(max-width:1050px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}.art{width:45%}.intro{width:62%}.quick{order:2}.line{gap:9px}}
+@media(max-width:820px){#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.tools{flex-wrap:wrap;gap:9px}.search{flex-basis:100%}.tools select{flex:1}.grp{display:block}.grp b{display:block;margin-bottom:7px}.intro{width:68%}.art{width:39%}.update{gap:9px}.line{align-items:flex-start;flex-direction:column}.quick{order:0}}
+@media(max-width:620px){nav{padding:14px 0}.logo{font-size:23px;gap:5px}.logo svg{width:26px}#saved{font-size:13px;padding:0 10px;gap:6px;min-height:40px}.intro{width:100%;padding:22px 18px 16px}.intro p{font-size:14px;margin:10px 0 16px}.art{height:130px;width:48%}.update{display:grid;justify-items:start;gap:7px}.stamp{font-size:12px;max-width:52vw}#refresh{font-size:14px;padding:0 12px}.tools{margin:16px 0 12px}.tools>*{font-size:14px;height:46px;padding:0 10px}.quick{gap:5px}.chip{font-size:13px;padding:0 10px}.quick .chip{flex:auto}.line{margin-bottom:13px}.bd{padding:13px}.nm{font-size:22px}.meta,.org,.go{font-size:12px}.ds{font-size:13px}.ph{aspect-ratio:.86}.badge{font-size:11px;bottom:7px;left:6px;padding:4px 6px}.fav{right:7px;top:7px;width:38px;min-height:38px}#grid{gap:12px}.go{padding-top:12px}footer ul{columns:1}.rule{font-size:13px}#filters{padding:9px 13px}#shown{font-size:14px}}
+@media(max-width:380px){#grid{grid-template-columns:1fr}.ph{aspect-ratio:1.2}.art{width:40%}#saved{font-size:0;gap:3px}#saved span{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#news{margin-top:16px;background:#fcf0d7;border:0;padding:12px 20px;width:100%;text-align:left;justify-content:start;gap:18px;font-weight:400}#news strong{margin-left:auto;text-decoration:underline}#news[aria-pressed=true]{background:#f9ddaa;box-shadow:inset 0 0 0 2px #c28a37}.faces{display:flex;padding-left:9px}.faces img{border-radius:100%;object-fit:cover;width:42px;height:42px;border:2px solid #fcf0d7;margin-left:-9px}small{display:block;color:var(--dim);font-size:13px}.newtag{position:absolute;top:14px;left:12px;font-size:12px;font-weight:700;padding:4px 10px;background:#ffda8b;border-radius:20px}.tools{margin-top:18px}.ph{flex:none}.card a{min-width:0}.ds:hover{-webkit-line-clamp:unset}@media(max-width:620px){#news{padding:10px;font-size:13px;gap:9px}.faces img{width:32px;height:32px}.faces img:nth-child(n+3){display:none}#news strong{max-width:65px}.newtag{top:9px;left:7px}.quick{width:100%}.quick .chip{padding:0 6px;font-size:12px}.intro p{max-width:100%}.stamp{max-width:48vw}.art{height:110px}.row{min-width:0}.tools select{min-width:0}.meta{display:block}}
+@media(max-width:380px){.quick{display:grid;grid-template-columns:1fr 1fr}} </style></head><body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="heart" viewBox="0 0 24 24"><path d="M12 21 3.6 12.6C-2 6.5 6.4 0 12 6.7 17.6 0 26 6.5 20.4 12.6Z"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.8"/></symbol>
+</defs></svg>
+<div class="wrap"><nav><div class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><ellipse cx="6" cy="17" rx="4" ry="6"/><ellipse cx="15" cy="9" rx="4.3" ry="6.6"/><ellipse cx="26" cy="9" rx="4.3" ry="6.6"/><ellipse cx="35" cy="17" rx="4" ry="6"/><path d="M20 17C13 17 2 31 8 36Q11 39 20 36Q29 39 32 36C38 31 27 17 20 17"/></svg>Windhondjes</div><button id="saved" aria-pressed="false" aria-label="Alleen favorieten"><svg><use href="#heart"/></svg>Favorieten <span>0</span></button></nav>
+<header>
+<svg class="art" viewBox="0 0 560 300" preserveAspectRatio="xMaxYMax meet" aria-hidden="true">
+<circle cx="355" cy="146" r="117" fill="#f3bd65"/>
+<path fill="#afc7a6" d="M0 300Q96 173 251 222T560 144V300"/>
+<path fill="#739e7d" d="M52 300Q161 269 265 270T560 194V300"/>
+<path fill="#356d55" d="M178 300Q350 250 560 276V300"/>
+<g fill="#173f37"><path d="M430 300C393 257 361 226 342 175Q320 125 342 96L356 71 313 88Q283 80 255 103L241 119 149 146Q142 150 151 161Q161 178 185 178L263 163Q275 160 273 175Q263 222 215 300Z"/>
+<path d="M300 99Q355 67 385 97L343 108Q370 127 389 125Q357 152 310 131Z"/></g>
+<path fill="#fff5da" d="M151 160Q166 176 211 157L254 134Q238 155 224 160L278 149Q304 174 290 206Q272 248 264 300H213Q266 217 272 173Q273 162 261 164L182 179Q158 179 151 160"/>
+<path fill="#0c2926" d="M144 147Q154 141 167 144L158 160Q146 163 144 147"/>
+<path fill="#f7cf79" d="M248 120Q257 109 273 114Q263 130 248 120"/><circle cx="261" cy="117" r="5" fill="#102c28"/><circle cx="263" cy="115" r="1.7" fill="white"/>
+<path d="M172 171Q208 173 249 151M316 107Q346 126 367 129" stroke="#0a302c" stroke-width="3"/>
+<path fill="#d96847" d="M253 227Q308 251 365 222L378 243Q315 274 241 250Z"/><circle cx="279" cy="264" r="13" fill="#ffce71" stroke="#9e5933" stroke-width="2"/>
+<path d="M490 302Q477 243 507 177M499 300Q500 257 542 230M105 300Q105 269 80 246" stroke="#235141" stroke-width="4"/>
+<path fill="#235141" d="M492 266Q439 243 449 212Q483 221 492 266M491 224Q483 172 520 156Q526 185 491 224M498 250Q518 207 547 213Q538 241 498 250M508 274Q535 244 560 259Q549 278 508 274M102 283Q67 280 60 255Q85 255 102 283M105 295Q104 260 132 253Q140 275 105 295"/>
+<path stroke="#46735c" stroke-width="3" d="M94 78q10-2 16 6 3-10 14-13M131 43q12 0 17 7 3-9 13-11"/>
+</svg>
+<div class="intro"><h1>Een thuis voor <i>elke windhond</i></h1>
+<p><strong id="cnt"></strong> windhonden zoeken een vast baasje via <span id="norg"></span> stichtingen en asielen in Nederland en België. De meeste verblijven nog in Spanje.</p>
+<div class="update"><button id="refresh"><svg viewBox="0 0 24 24"><path d="M21 10A9 9 0 1 0 19 18M21 4v6h-6"/></svg><span>Lijst vernieuwen</span></button><div class="stamp"><span id="upd"></span><span id="feedback" role="status">Lijst ophalen…</span></div></div></div></header>
+<main><button id="news" hidden aria-pressed="false"></button><div class="tools row"><label class="search"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg><input id="q" type="search" placeholder="Naam, ras, plaats of stichting" aria-label="Windhonden zoeken"></label>
+<button id="more" aria-controls="filters" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2.3"/><circle cx="15" cy="17" r="2.3"/></svg><span>Filters</span></button>
+<select id="sort" aria-label="Sorteren"><option value="km">NL en BE eerst</option><option value="new">Nieuwste eerst</option><option value="young">Jongste eerst</option><option value="old">Oudste eerst</option><option value="name">Naam A–Z</option></select></div>
+<div id="filters" hidden></div>
+<div class="line"><div class="quick" data-f="size" role="group" aria-label="Huidige locatie"></div><div class="row"><span id="shown" aria-live="polite"></span><button id="reset" hidden>Alles wissen</button></div></div>
+<div id="grid"></div><p id="empty" hidden></p></main>
+<footer><div id="foot"></div></footer></div>
 <script>
 {
 let D=[],META={};
@@ -126,44 +52,53 @@ const ORGS={"Greyhounds in Nood Belgium": "https://www.greyhoundsinnood.be/nl", 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ageTxt=a=>a==null?'leeftijd onbekend':a<1?Math.max(1,Math.round(a*12))+' mnd':Math.floor(a)+' jaar';
 const W={NL:'Al in Nederland',BE:'Al in België',Spanje:'Nog in Spanje',Ierland:'Nog in Ierland',Buitenland:'Nog in het buitenland'};
-// Laatste bezoek: binnen een half uur terugkomen telt als hetzelfde bezoek
-let PREV=0;try{const v=JSON.parse(localStorage.getItem('windhond-bezoek')||'{}'),t=Date.now();PREV=v.last&&t-v.last>18e5?v.last:(v.prev||0);localStorage.setItem('windhond-bezoek',JSON.stringify({last:t,prev:PREV}))}catch(e){}
-const day0=x=>{const d=x.length>10?new Date(x):new Date(x+'T00:00');return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
-const daysAgo=x=>x?Math.round((day0(new Date().toISOString())-day0(x))/864e5):9999;
-const whenTxt=d=>{if(!d.nw)return '';const n=d.days,y=day0(d.nw);const t=n<=0?'vandaag':n===1?'gisteren':n<7?n+' dagen geleden':'op '+y.toLocaleDateString('nl-NL',{day:'numeric',month:'long',...(y.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})});return d.s?(n<=0||n===1?'Sinds '+t+' op de lijst':'Op de lijst gekomen '+t):'Geplaatst '+t};
-function news(){const N=D.filter(d=>d.isNew).sort((a,b)=>b.nw.localeCompare(a.nw)),U=N.filter(d=>d.unseen).length,el=document.getElementById('news');
- el.hidden=!N.length;if(!N.length)return;
- const act=on.misc.has('new');
- el.innerHTML=`<span class="faces">${N.slice(0,5).map(d=>`<img src="${esc(d.i)}" alt="">`).join('')}</span><span class="tx"><b>${N.length} nieuwe ${N.length===1?'hond':'honden'} deze week</b>${U?`${U} sinds je vorige bezoek: `:''}${esc(N.slice(0,3).map(d=>d.n).join(', '))}${N.length>3?' en meer':''}</span><span class="go2">${act?'Toon alles':'Bekijk nieuwe'}</span>`;
- el.setAttribute('aria-pressed',act);}
-function prep(){D.forEach((d,i)=>{d.id=d.u;d.here=d.where==='NL'||d.where==='BE';d.nw=d.s||d.d||'';d.days=daysAgo(d.nw);d.isNew=d.days<=7;d.unseen=!!(d.s&&PREV&&Date.parse(d.s)>PREV);if(d.unseen)d.isNew=true;d.res=false;d.bb=d.b==='Galgo'?'galgo':d.b==='Greyhound'?'grey':d.b==='Lurcher'?'lurcher':'mix'});}
+let previous=0;
+try{
+ const visit=JSON.parse(localStorage.getItem('windhond-bezoek')||'{}'),now=Date.now();
+ previous=visit.last&&now-visit.last>1800000?visit.last:visit.prev||0;
+ localStorage.setItem('windhond-bezoek',JSON.stringify({last:now,prev:previous}));
+}catch{}
+function recency(d){
+ d.nw=String(d.s||d.d||'');
+ const date=new Date(d.nw.length===10?d.nw+'T00:00':d.nw),now=new Date();
+ const days=Math.round((now.setHours(0,0,0,0)-date.setHours(0,0,0,0))/86400000);
+ d.unseen=!!(previous&&d.s&&Date.parse(d.s)>previous);
+ d.isNew=days<=7||d.unseen;
+ d.when=isNaN(days)?'':(d.s?'Op de lijst sinds ':'Geplaatst ')+(days===0?'vandaag':days===1?'gisteren':date.toLocaleDateString('nl-NL',{day:'numeric',month:'short',year:'numeric'}));
+}
+function prep(){D.forEach((d,i)=>{recency(d);d.id=d.u;d.here=d.where==='NL'||d.where==='BE';d.res=false;d.bb=d.b==='Galgo'?'galgo':d.b==='Greyhound'?'grey':d.b==='Lurcher'?'lurcher':'mix'});}
 let favs=[];try{favs=JSON.parse(localStorage.getItem('windhond-favs')||'[]')}catch(e){}
 const saveFavs=()=>{try{localStorage.setItem('windhond-favs',JSON.stringify(favs))}catch(e){}};
-const F={size:[['NL','Al in NL'],['BE','Al in BE'],['away','Nog in Spanje / buitenland']],breed:[['galgo','Galgo'],['grey','Greyhound'],['lurcher','Lurcher'],['mix','Kruising / overig']],age:[['pup','Pup (<1)'],['jong','1–3 jaar'],['volw','3–8 jaar'],['senior','8+ jaar']],sex:[['m','Reu'],['f','Teef']],misc:[['new','Alleen nieuwe'],['fav','Alleen favorieten']]};
+const F={size:[['NL','Nederland'],['BE','België'],['away','Buitenland']],breed:[['galgo','Galgo'],['grey','Greyhound'],['lurcher','Lurcher'],['mix','Kruising / overig']],age:[['pup','Pup (<1)'],['jong','1–3 jaar'],['volw','3–8 jaar'],['senior','8+ jaar']],sex:[['m','Reu'],['f','Teef']],misc:[['fav','Alleen favorieten']]};
 const on={size:new Set(),breed:new Set(),age:new Set(),sex:new Set(),misc:new Set()};
-for(const k in F){document.querySelector(`[data-f=${k}]`).innerHTML=F[k].map(([v,l])=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="false">${l}</button>`).join(' ')}
+﻿const $=id=>document.getElementById(id),grid=$('grid'),filters=$('filters'),saved=$('saved'),refresh=$('refresh'),msg=$('feedback');
 const ab=a=>a==null?'':a<1?'pup':a<3?'jong':a<8?'volw':'senior';
-function head(){document.getElementById('strip').innerHTML=D.filter((d,i)=>i%7===0).slice(0,24).map(d=>`<img src="${esc(d.i)}" alt="" loading="lazy">`).join('');
-document.getElementById('norg').textContent=new Set(D.map(d=>d.o)).size;
- document.getElementById('cnt').textContent=D.length;
- const dt=META.checked||META.updated?new Date(META.checked||META.updated):null;
- document.getElementById('upd').textContent=dt?'Laatst gecontroleerd '+dt.toLocaleString('nl-NL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
- foot();}
-function card(d){
- const g=d.g==='m'?'Reu':d.g==='f'?'Teef':'';
- const meta=[g,ageTxt(d.a),d.b].filter(Boolean).map(esc).join(' · ');
- const badge='<div class="badges">'+(d.isNew?'<span class="badge new">Nieuw</span>':'')+(d.st?`<span class="badge">${esc(d.st)}</span>`:d.here?`<span class="badge here">${esc(W[d.where])}</span>`:'')+'</div>';
- const isF=favs.includes(d.id);
- const pl=d.place&&!/^(spanje|nederland|belgi)/i.test(d.place)?' · '+esc(d.place.replace(/\s*Spanje$/i,'')):'';
- return `<article class="card${d.isNew?' new':''}"><button class="fav" data-id="${esc(d.id)}" aria-pressed="${isF}" aria-label="Favoriet: ${esc(d.n)}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-9C1.3 7.8 3.4 4.5 6.7 4.5c2 0 3.4 1.1 4.3 2.5h2c.9-1.4 2.3-2.5 4.3-2.5 3.3 0 5.4 3.3 3.9 6.5C19 15.6 12 20 12 20z"/></svg></button>
-<a href="${esc(d.u)}" target="_blank" rel="noopener"><div class="ph"><img src="${esc(d.i)}" alt="${esc(d.n)}" loading="lazy">${badge}</div>
-<div class="bd"><h2 class="nm">${esc(d.n)}</h2><div class="meta">${meta}</div><div class="where ${d.here?'in':''}">${esc(W[d.where]||'Locatie onbekend')}${pl}</div><div class="meta">${esc(d.o)}</div><div class="when">${esc(whenTxt(d))}</div>${d.x?`<p class="ds">${esc(d.x)}…</p>`:''}<div class="go">Bekijk ${esc(d.n.split(/[ (]/)[0])} →</div></div></a></article>`;
+if(!Array.isArray(favs))favs=[];
+for(const [k,l] of Object.entries({breed:'Ras',age:'Leeftijd',sex:'Geslacht'})){
+ filters.insertAdjacentHTML('beforeend','<div class="grp"><b>'+l+'</b><span role="group" aria-label="'+l+'" data-f="'+k+'"></span></div>');
 }
-const grid=document.getElementById('grid');
+for(const k of ['size','breed','age','sex']){
+ const choices=k==='size'?[['','Alle locaties'],...F.size]:F[k];
+ document.querySelector('[data-f='+k+']').innerHTML=choices.map(([v,l])=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="${!v}">${esc(l)}</button>`).join('');
+}
+function card(d,i){
+ const meta=[d.g==='m'?'Reu':d.g==='f'?'Teef':'',ageTxt(d.a),d.b].filter(Boolean).map(esc).join(' · ');
+ const place=d.place&&!/^(spanje|nederland|belgi)/i.test(d.place)?d.place.replace(/\s*Spanje$/i,''):'';
+ const dog=esc(d.n),id=esc(d.id);
+ return `<article class="card"><button class="fav" data-id="${id}" aria-pressed="${favs.includes(d.id)}" aria-label="Favoriet: ${dog}"><svg><use href="#heart"/></svg></button>
+ <a href="${id}" target="_blank" rel="noopener"><div class="ph">${d.isNew?'<span class="newtag">Nieuw</span>':''}<img src="${esc(d.i)}" alt="${dog}" loading="${i<4?'eager':'lazy'}"><span class="badge ${d.here?'here':''}"><svg><use href="#pin"/></svg>${esc(W[d.where]||'Locatie onbekend')}</span></div>
+ <div class="bd"><h2 class="nm">${dog}</h2><div class="meta">${meta}</div><div class="org">${[d.st,place,d.o].filter(Boolean).map(esc).join(' · ')}</div>
+ <small>${esc(d.when)}</small>${d.x?`<p class="ds">${esc(d.x)}${/[.!?…]$/.test(d.x)?'':'…'}</p>`:''}
+ <div class="go">Bekijk ${esc(d.n.split(/[ (]/)[0])}<svg viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></svg></div></div></a></article>`;
+}
+function counts(){
+ saved.querySelector('span').textContent=D.filter(d=>favs.includes(d.id)).length;
+ saved.setAttribute('aria-pressed',on.misc.has('fav'));
+}
 function render(){
  const q=document.getElementById('q').value.trim().toLowerCase();
  let L=D.filter(d=>{
-  if(q&&!(d.n+' '+d.b+' '+d.o+' '+d.place+' '+d.x).toLowerCase().includes(q))return false;
+  if(q&&!(d.n+' '+d.b+' '+d.o+' '+W[d.where]+' '+d.place+' '+d.x).toLowerCase().includes(q))return false;
   if(on.size.size&&!on.size.has(d.here?d.where:'away'))return false;
   if(on.breed.size&&!on.breed.has(d.bb))return false;
   if(on.age.size&&!on.age.has(ab(d.a)))return false;
@@ -173,36 +108,60 @@ function render(){
   return true});
  const s=document.getElementById('sort').value;
  L.sort(s==='new'?(a,b)=>b.nw.localeCompare(a.nw)||a.n.localeCompare(b.n,'nl'):s==='km'?(a,b)=>(b.here-a.here)||(a.res-b.res)||a.n.localeCompare(b.n,'nl'):s==='young'?(a,b)=>(a.a??99)-(b.a??99):s==='old'?(a,b)=>(b.a??-1)-(a.a??-1):(a,b)=>a.n.localeCompare(b.n,'nl'));
+
+ const recent=D.filter(d=>d.isNew).sort((a,b)=>b.nw.localeCompare(a.nw)),unseen=recent.filter(d=>d.unseen).length;
+ const news=$('news'),selected=on.misc.has('new');
+ news.hidden=!recent.length&&!selected;
+ news.setAttribute('aria-pressed',selected);
+ news.innerHTML='<span class="faces">'+recent.slice(0,4).map(d=>'<img alt="" src="'+esc(d.i)+'">').join('')+'</span><span><b>'+recent.length+' nieuwe '+(recent.length===1?'hond':'honden')+'</b>'+(unseen?' · '+unseen+' sinds je vorige bezoek':' deze week')+'<small>'+recent.slice(0,3).map(d=>esc(d.n)).join(', ')+(recent.length>3?' en meer':'')+'</small></span><strong>'+(selected?'Filter uit':'Bekijk nieuwe')+'</strong>';
  grid.innerHTML=L.map(card).join('');
- document.getElementById('empty').style.display=L.length?'none':'block';
- const n=Object.values(on).reduce((t,x)=>t+x.size,0)+(q?1:0);
- const here=D.filter(d=>d.here).length;
- document.getElementById('shown').textContent=n?`${L.length} van ${D.length} windhonden`:`${D.length} windhonden · ${here} al in NL/BE · ${favs.length} favoriet`;
- document.getElementById('reset').hidden=!n;
- news();
+ $('empty').hidden=!!L.length;
+ $('empty').textContent=on.misc.has('fav')&&!D.some(d=>favs.includes(d.id))?'Nog geen favorieten in deze lijst. Tik op een hartje om een hond te bewaren.':'Geen windhonden gevonden. Probeer een andere zoekterm of wis je filters.';
+ const extra=on.age.size+on.breed.size+on.sex.size;
+ $('more').querySelector('span').textContent=extra?'Filters ('+extra+')':'Filters';
+ const active=extra||q||on.size.size||on.misc.size;
+ $('reset').hidden=!active;
+ $('shown').textContent=active?L.length+' van '+D.length+' windhonden':D.length+' windhonden · '+D.filter(d=>d.here).length+' al in NL of BE';
+ document.querySelectorAll('.chip').forEach(b=>{const s=on[b.dataset.k];b.setAttribute('aria-pressed',b.dataset.v?s.has(b.dataset.v):!s.size)});
+ counts();
 }
 function foot(){const cnt={};D.forEach(d=>cnt[d.o]=(cnt[d.o]||0)+1);
-document.getElementById('foot').innerHTML=`<p><b>Bronnen</b>, met per organisatie het aantal windhonden:</p><ul>${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([o,c])=>`<li>${ORGS[o]?`<a href="${esc(ORGS[o])}" target="_blank" rel="noopener">${esc(o)}</a>`:esc(o)} — ${c}</li>`).join('')}</ul><p>Alleen honden die vrij zijn voor vaste adoptie: geadopteerde, gereserveerde en 'in optie'-honden staan er niet in, net als podenco's (geen echte windhond). "Via eigenaar" betekent dat de baas zelf via de stichting een nieuw thuis zoekt. De status kan intussen veranderd zijn; de link naar de hond zelf is altijd actueel. Bij "nog in Spanje" regelt de stichting de reis na adoptie. Leeftijden zijn soms geschat door de stichting. "Nieuw" zijn honden van de afgelopen 7 dagen, op basis van de datum waarop de stichting ze online zette of waarop ze hier op de lijst kwamen; bij Greyhounds in Nood Belgium is dat de datum van de foto. De lijst wordt elke dag automatisch opnieuw opgehaald. <a href="https://github.com/bartsperling/bartsperling.github.io/actions/workflows/windhondjes.yml" target="_blank" rel="noopener">Nu meteen ophalen</a> (alleen voor Bart, via GitHub).</p>`;}
-document.getElementById('q').addEventListener('input',render);
-document.getElementById('sort').addEventListener('change',render);
-document.getElementById('news').addEventListener('click',()=>{const act=!on.misc.has('new');on.misc[act?'add':'delete']('new');document.querySelector('.chip[data-v=new]').setAttribute('aria-pressed',act);document.getElementById('sort').value=act?'new':'km';render();if(act)document.getElementById('bar').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
-const more=document.getElementById('more');
-more.addEventListener('click',()=>{const f=document.getElementById('filters');f.classList.toggle('on');more.setAttribute('aria-expanded',f.classList.contains('on'))});
-document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const S=on[b.dataset.k];S.has(b.dataset.v)?S.delete(b.dataset.v):S.add(b.dataset.v);b.setAttribute('aria-pressed',S.has(b.dataset.v));render()});
-document.getElementById('reset').addEventListener('click',()=>{for(const k in on)on[k].clear();document.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed','false'));document.getElementById('q').value='';render()});
-grid.addEventListener('click',e=>{const b=e.target.closest('.fav');if(!b)return;e.preventDefault();const id=b.dataset.id;favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];saveFavs();b.setAttribute('aria-pressed',favs.includes(id));render()});
-async function load(btn){
- if(btn){btn.disabled=true;btn.textContent='Bezig…'}
- try{const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});const j=await r.json();
-  const changed=META.updated&&META.updated!==j.updated;META=j;D=j.dogs;prep();head();render();
-  if(btn){btn.textContent=changed?'Nieuwe lijst geladen':'Je hebt de nieuwste lijst';setTimeout(()=>{btn.textContent='Ververs';btn.disabled=false},2200)}}
- catch(e){document.getElementById('shown').textContent='Kon de lijst niet laden. Probeer Ververs.';if(btn){btn.textContent='Ververs';btn.disabled=false}}
-}
-document.getElementById('refresh').addEventListener('click',e=>load(e.currentTarget));
-load();
-}
-</script>
+document.getElementById('foot').innerHTML=`<p><b>Bronnen</b>, met per organisatie het aantal windhonden:</p><ul>${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([o,c])=>`<li>${ORGS[o]?`<a href="${esc(ORGS[o])}" target="_blank" rel="noopener">${esc(o)}</a>`:esc(o)} — ${c}</li>`).join('')}</ul><p>Galgo’s, greyhounds, lurchers en kruisingen. Alleen honden die vrij zijn voor vaste adoptie: geadopteerde, gereserveerde en 'in optie'-honden staan er niet in, net als podenco's (geen echte windhond). "Via eigenaar" betekent dat de baas zelf via de stichting een nieuw thuis zoekt. De status kan intussen veranderd zijn; controleer daarom de status bij de stichting. Bij "nog in Spanje" regelt de stichting de reis na adoptie. Leeftijden zijn soms geschat door de stichting. Elke zes uur staat een automatische controle gepland. Met ‘Lijst vernieuwen’ laad je de laatst gepubliceerde lijst. <a href="https://github.com/bartsperling/bartsperling.github.io/actions/workflows/windhondjes.yml" target="_blank" rel="noopener">Nieuwe broncontrole starten</a> (alleen voor Bart, via GitHub).</p>`;}
 
+$('q').oninput=render;$('sort').onchange=render;
+$('more').onclick=()=>{filters.hidden=!filters.hidden;$('more').setAttribute('aria-expanded',!filters.hidden)};
+function toggle(s,v){if(!v)s.clear();else if(s.has(v))s.delete(v);else s.add(v);render()}
+document.addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)toggle(on[b.dataset.k],b.dataset.v)});
+$('news').onclick=()=>toggle(on.misc,'new');saved.onclick=()=>toggle(on.misc,'fav');
+$('reset').onclick=()=>{Object.values(on).forEach(s=>s.clear());$('q').value='';render()};
+grid.onclick=e=>{
+ const b=e.target.closest('.fav');if(!b)return;
+ const id=b.dataset.id;
+ favs=favs.includes(id)?favs.filter(x=>x!==id):[...favs,id];saveFavs();
+ b.setAttribute('aria-pressed',favs.includes(id));counts();
+ if(on.misc.has('fav')){const i=[...grid.querySelectorAll('.fav')].indexOf(b);render();const buttons=grid.querySelectorAll('.fav');(buttons[i]||buttons[i-1]||saved).focus({preventScroll:true})}
+};
+async function load(manual=false){
+ if(refresh.disabled)return;
+ refresh.disabled=true;refresh.querySelector('span').textContent='Ophalen…';msg.className='';msg.textContent='Lijst ophalen…';
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+ try{
+ const r=await fetch('data.json?t='+Date.now(),{cache:'no-store',signal:controller.signal});
+ if(!r.ok)throw Error();
+ const j=await r.json(),dt=new Date(j.checked||j.updated);
+ if(!(j.checked||j.updated)||isNaN(dt)||!Array.isArray(j.dogs)||!j.dogs.length||!j.dogs.every(d=>typeof d.n==='string'&&/^https?:\/\//.test(d.u)&&typeof d.i==='string'&&(!d.place||typeof d.place==='string')))throw Error();
+ if(META.updated&&dt<new Date(META.checked||META.updated))throw Error();
+ const same=!!D.length&&META.updated===j.updated;
+ META=j;D=j.dogs;prep();render();foot();
+ $('cnt').textContent=D.length;$('norg').textContent=new Set(D.map(d=>d.o)).size;
+ $('upd').textContent='Gecontroleerd '+dt.toLocaleString('nl-NL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+ const time=new Date().toLocaleTimeString('nl-NL',{hour:'2-digit',minute:'2-digit'});
+ msg.textContent=manual?(same?'Geen nieuwe lijst · '+time:'Lijst geladen · '+time):Date.now()-dt>86400000?'Lijst ouder dan 24 uur':'Broncontrole elke 6 uur';
+ }catch{
+ msg.className='error';msg.textContent=D.length?'Ophalen mislukt. Vorige lijst bewaard.':'Laden mislukt. Probeer opnieuw.';
+ }finally{clearTimeout(timer);refresh.disabled=false;refresh.querySelector('span').textContent='Lijst vernieuwen'}
+}
+refresh.onclick=()=>load(true);load();
+}
 
-</body>
-</html>
+</script></body></html>
