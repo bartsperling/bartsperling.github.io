@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#16130f);--ink:light-dark(#1a1714,#f4efe6);--sun:#ffc83d;--sunink:#1a1714;--card:light-dark(#fff,#221e19);--line:light-dark(#e9e2d6,#3a332b);--mute:light-dark(#6b6257,#b3a897);--red:light-dark(#d8352a,#ff6b5e);--chip:light-dark(#f5f0e7,#2b261f)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#16130f);--ink:light-dark(#1a1714,#f4efe6);--sun:#ffc83d;--sunink:#1a1714;--card:light-dark(#fff,#221e19);--line:light-dark(#e9e2d6,#3a332b);--mute:light-dark(#6b6257,#b3a897);--red:light-dark(#d8352a,#ff6b5e);--chip:light-dark(#f5f0e7,#2b261f);--green:light-dark(#14663a,#5cc98a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
@@ -26,6 +26,15 @@ header p{margin:0;max-width:62ch;font-size:16px}
 header .upd{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:14px;font-size:14px}
 #refresh{min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--sunink);background:transparent;color:var(--sunink);font-weight:700;cursor:pointer}
 #refresh:disabled{opacity:.7}
+#news{display:flex;align-items:center;gap:14px;width:100%;margin-top:16px;padding:12px 16px;border:0;border-radius:16px;background:#14663a;color:#fff;text-align:left;cursor:pointer}
+#news[hidden]{display:none}
+#news .faces{display:flex;flex:none}
+#news .faces img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid #14663a;margin-left:-14px;background:#e8dcc2}
+#news .faces img:first-child{margin-left:0}
+#news .tx{flex:1 1 auto;font-size:15px;line-height:1.35}
+#news .tx b{display:block;font-size:19px;font-weight:800}
+#news .go2{flex:none;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+@media(max-width:560px){#news{flex-wrap:wrap;gap:8px 12px}#news .tx{flex-basis:100%}}
 #strip{display:flex;gap:6px;margin-top:18px;overflow:hidden;height:64px}
 #strip img{height:64px;width:64px;object-fit:cover;border-radius:50%;border:3px solid var(--sun);flex:none;margin-left:-14px;background:#e8dcc2}
 #strip img:first-child{margin-left:0}
@@ -34,6 +43,7 @@ header .upd{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:1
 <h1><span id="cnt">…</span> windhonden zoeken een baasje</h1>
 <p>Galgo's, greyhounds en lurchers van <span id="norg"></span> stichtingen en asielen in Nederland en België die nu nog vrij zijn voor vaste adoptie. Gereserveerde honden en honden in optie staan er niet in. Het grootste deel zit nog in Spanje en komt pas na adoptie hierheen; filter op <b>Waar nu</b> voor honden die al in NL of BE zijn.</p>
 <div class="upd"><span id="upd"></span><button id="refresh" type="button">Ververs</button></div>
+<button id="news" type="button" hidden></button>
 <div id="strip" aria-hidden="true"></div>
 </div></header>
 
@@ -58,6 +68,7 @@ select{font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(
 <input id="q" type="search" placeholder="Zoek op naam, ras, plaats…" aria-label="Zoeken">
 <select id="sort" aria-label="Sorteren">
 <option value="km">Al in NL/BE eerst</option>
+<option value="new">Nieuwste eerst</option>
 <option value="young">Jongste eerst</option>
 <option value="old">Oudste eerst</option>
 <option value="name">Naam A–Z</option>
@@ -83,6 +94,10 @@ main{padding:18px 16px 40px}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
 .badge{position:absolute;left:10px;top:10px;background:var(--sun);color:var(--sunink);font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px}
 .badge.res{background:#1a1714;color:#fff}
+.badges{position:absolute;left:10px;top:10px;display:flex;flex-wrap:wrap;gap:6px;right:60px}.badges .badge{position:static}
+.badge.new{background:#14663a;color:#fff;font-size:14px;font-weight:800}
+.card.new{border-color:var(--green);box-shadow:0 0 0 2px var(--green)}
+.when{font-size:14px;color:var(--mute)}.card.new .when{color:var(--green);font-weight:700}
 .bd{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px;flex:1}
 .nm{font-size:21px;font-weight:700;line-height:1.15;margin:0}
 .meta{font-size:14px;color:var(--mute)}
@@ -111,28 +126,38 @@ const ORGS={"Greyhounds in Nood Belgium": "https://www.greyhoundsinnood.be/nl", 
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ageTxt=a=>a==null?'leeftijd onbekend':a<1?Math.max(1,Math.round(a*12))+' mnd':Math.floor(a)+' jaar';
 const W={NL:'Al in Nederland',BE:'Al in België',Spanje:'Nog in Spanje',Ierland:'Nog in Ierland',Buitenland:'Nog in het buitenland'};
-function prep(){D.forEach((d,i)=>{d.id=d.u;d.here=d.where==='NL'||d.where==='BE';d.res=false;d.bb=d.b==='Galgo'?'galgo':d.b==='Greyhound'?'grey':d.b==='Lurcher'?'lurcher':'mix'});}
+// Laatste bezoek: binnen een half uur terugkomen telt als hetzelfde bezoek
+let PREV=0;try{const v=JSON.parse(localStorage.getItem('windhond-bezoek')||'{}'),t=Date.now();PREV=v.last&&t-v.last>18e5?v.last:(v.prev||0);localStorage.setItem('windhond-bezoek',JSON.stringify({last:t,prev:PREV}))}catch(e){}
+const day0=x=>{const d=x.length>10?new Date(x):new Date(x+'T00:00');return new Date(d.getFullYear(),d.getMonth(),d.getDate())};
+const daysAgo=x=>x?Math.round((day0(new Date().toISOString())-day0(x))/864e5):9999;
+const whenTxt=d=>{if(!d.nw)return '';const n=d.days,y=day0(d.nw);const t=n<=0?'vandaag':n===1?'gisteren':n<7?n+' dagen geleden':'op '+y.toLocaleDateString('nl-NL',{day:'numeric',month:'long',...(y.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{})});return d.s?(n<=0||n===1?'Sinds '+t+' op de lijst':'Op de lijst gekomen '+t):'Geplaatst '+t};
+function news(){const N=D.filter(d=>d.isNew).sort((a,b)=>b.nw.localeCompare(a.nw)),U=N.filter(d=>d.unseen).length,el=document.getElementById('news');
+ el.hidden=!N.length;if(!N.length)return;
+ const act=on.misc.has('new');
+ el.innerHTML=`<span class="faces">${N.slice(0,5).map(d=>`<img src="${esc(d.i)}" alt="">`).join('')}</span><span class="tx"><b>${N.length} nieuwe ${N.length===1?'hond':'honden'} deze week</b>${U?`${U} sinds je vorige bezoek: `:''}${esc(N.slice(0,3).map(d=>d.n).join(', '))}${N.length>3?' en meer':''}</span><span class="go2">${act?'Toon alles':'Bekijk nieuwe'}</span>`;
+ el.setAttribute('aria-pressed',act);}
+function prep(){D.forEach((d,i)=>{d.id=d.u;d.here=d.where==='NL'||d.where==='BE';d.nw=d.s||d.d||'';d.days=daysAgo(d.nw);d.isNew=d.days<=7;d.unseen=!!(d.s&&PREV&&Date.parse(d.s)>PREV);if(d.unseen)d.isNew=true;d.res=false;d.bb=d.b==='Galgo'?'galgo':d.b==='Greyhound'?'grey':d.b==='Lurcher'?'lurcher':'mix'});}
 let favs=[];try{favs=JSON.parse(localStorage.getItem('windhond-favs')||'[]')}catch(e){}
 const saveFavs=()=>{try{localStorage.setItem('windhond-favs',JSON.stringify(favs))}catch(e){}};
-const F={size:[['NL','Al in NL'],['BE','Al in BE'],['away','Nog in Spanje / buitenland']],breed:[['galgo','Galgo'],['grey','Greyhound'],['lurcher','Lurcher'],['mix','Kruising / overig']],age:[['pup','Pup (<1)'],['jong','1–3 jaar'],['volw','3–8 jaar'],['senior','8+ jaar']],sex:[['m','Reu'],['f','Teef']],misc:[['fav','Alleen favorieten']]};
+const F={size:[['NL','Al in NL'],['BE','Al in BE'],['away','Nog in Spanje / buitenland']],breed:[['galgo','Galgo'],['grey','Greyhound'],['lurcher','Lurcher'],['mix','Kruising / overig']],age:[['pup','Pup (<1)'],['jong','1–3 jaar'],['volw','3–8 jaar'],['senior','8+ jaar']],sex:[['m','Reu'],['f','Teef']],misc:[['new','Alleen nieuwe'],['fav','Alleen favorieten']]};
 const on={size:new Set(),breed:new Set(),age:new Set(),sex:new Set(),misc:new Set()};
 for(const k in F){document.querySelector(`[data-f=${k}]`).innerHTML=F[k].map(([v,l])=>`<button class="chip" data-k="${k}" data-v="${v}" aria-pressed="false">${l}</button>`).join(' ')}
 const ab=a=>a==null?'':a<1?'pup':a<3?'jong':a<8?'volw':'senior';
 function head(){document.getElementById('strip').innerHTML=D.filter((d,i)=>i%7===0).slice(0,24).map(d=>`<img src="${esc(d.i)}" alt="" loading="lazy">`).join('');
 document.getElementById('norg').textContent=new Set(D.map(d=>d.o)).size;
  document.getElementById('cnt').textContent=D.length;
- const dt=META.updated?new Date(META.updated):null;
- document.getElementById('upd').textContent=dt?'Lijst bijgewerkt '+dt.toLocaleString('nl-NL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+ const dt=META.checked||META.updated?new Date(META.checked||META.updated):null;
+ document.getElementById('upd').textContent=dt?'Laatst gecontroleerd '+dt.toLocaleString('nl-NL',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
  foot();}
 function card(d){
  const g=d.g==='m'?'Reu':d.g==='f'?'Teef':'';
  const meta=[g,ageTxt(d.a),d.b].filter(Boolean).map(esc).join(' · ');
- const badge=d.st?`<span class="badge${d.res?' res':''}">${esc(d.st)}</span>`:d.here?`<span class="badge here">${esc(W[d.where])}</span>`:'';
+ const badge='<div class="badges">'+(d.isNew?'<span class="badge new">Nieuw</span>':'')+(d.st?`<span class="badge">${esc(d.st)}</span>`:d.here?`<span class="badge here">${esc(W[d.where])}</span>`:'')+'</div>';
  const isF=favs.includes(d.id);
  const pl=d.place&&!/^(spanje|nederland|belgi)/i.test(d.place)?' · '+esc(d.place.replace(/\s*Spanje$/i,'')):'';
- return `<article class="card"><button class="fav" data-id="${esc(d.id)}" aria-pressed="${isF}" aria-label="Favoriet: ${esc(d.n)}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-9C1.3 7.8 3.4 4.5 6.7 4.5c2 0 3.4 1.1 4.3 2.5h2c.9-1.4 2.3-2.5 4.3-2.5 3.3 0 5.4 3.3 3.9 6.5C19 15.6 12 20 12 20z"/></svg></button>
+ return `<article class="card${d.isNew?' new':''}"><button class="fav" data-id="${esc(d.id)}" aria-pressed="${isF}" aria-label="Favoriet: ${esc(d.n)}"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-9C1.3 7.8 3.4 4.5 6.7 4.5c2 0 3.4 1.1 4.3 2.5h2c.9-1.4 2.3-2.5 4.3-2.5 3.3 0 5.4 3.3 3.9 6.5C19 15.6 12 20 12 20z"/></svg></button>
 <a href="${esc(d.u)}" target="_blank" rel="noopener"><div class="ph"><img src="${esc(d.i)}" alt="${esc(d.n)}" loading="lazy">${badge}</div>
-<div class="bd"><h2 class="nm">${esc(d.n)}</h2><div class="meta">${meta}</div><div class="where ${d.here?'in':''}">${esc(W[d.where]||'Locatie onbekend')}${pl}</div><div class="meta">${esc(d.o)}</div>${d.x?`<p class="ds">${esc(d.x)}…</p>`:''}<div class="go">Bekijk ${esc(d.n.split(/[ (]/)[0])} →</div></div></a></article>`;
+<div class="bd"><h2 class="nm">${esc(d.n)}</h2><div class="meta">${meta}</div><div class="where ${d.here?'in':''}">${esc(W[d.where]||'Locatie onbekend')}${pl}</div><div class="meta">${esc(d.o)}</div><div class="when">${esc(whenTxt(d))}</div>${d.x?`<p class="ds">${esc(d.x)}…</p>`:''}<div class="go">Bekijk ${esc(d.n.split(/[ (]/)[0])} →</div></div></a></article>`;
 }
 const grid=document.getElementById('grid');
 function render(){
@@ -143,22 +168,24 @@ function render(){
   if(on.breed.size&&!on.breed.has(d.bb))return false;
   if(on.age.size&&!on.age.has(ab(d.a)))return false;
   if(on.sex.size&&!on.sex.has(d.g))return false;
-  if(on.misc.has('free')&&d.st)return false;
+  if(on.misc.has('new')&&!d.isNew)return false;
   if(on.misc.has('fav')&&!favs.includes(d.id))return false;
   return true});
  const s=document.getElementById('sort').value;
- L.sort(s==='km'?(a,b)=>(b.here-a.here)||(a.res-b.res)||a.n.localeCompare(b.n,'nl'):s==='young'?(a,b)=>(a.a??99)-(b.a??99):s==='old'?(a,b)=>(b.a??-1)-(a.a??-1):(a,b)=>a.n.localeCompare(b.n,'nl'));
+ L.sort(s==='new'?(a,b)=>b.nw.localeCompare(a.nw)||a.n.localeCompare(b.n,'nl'):s==='km'?(a,b)=>(b.here-a.here)||(a.res-b.res)||a.n.localeCompare(b.n,'nl'):s==='young'?(a,b)=>(a.a??99)-(b.a??99):s==='old'?(a,b)=>(b.a??-1)-(a.a??-1):(a,b)=>a.n.localeCompare(b.n,'nl'));
  grid.innerHTML=L.map(card).join('');
  document.getElementById('empty').style.display=L.length?'none':'block';
  const n=Object.values(on).reduce((t,x)=>t+x.size,0)+(q?1:0);
  const here=D.filter(d=>d.here).length;
  document.getElementById('shown').textContent=n?`${L.length} van ${D.length} windhonden`:`${D.length} windhonden · ${here} al in NL/BE · ${favs.length} favoriet`;
  document.getElementById('reset').hidden=!n;
+ news();
 }
 function foot(){const cnt={};D.forEach(d=>cnt[d.o]=(cnt[d.o]||0)+1);
-document.getElementById('foot').innerHTML=`<p><b>Bronnen</b>, met per organisatie het aantal windhonden:</p><ul>${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([o,c])=>`<li>${ORGS[o]?`<a href="${esc(ORGS[o])}" target="_blank" rel="noopener">${esc(o)}</a>`:esc(o)} — ${c}</li>`).join('')}</ul><p>Alleen honden die vrij zijn voor vaste adoptie: geadopteerde, gereserveerde en 'in optie'-honden staan er niet in, net als podenco's (geen echte windhond). "Via eigenaar" betekent dat de baas zelf via de stichting een nieuw thuis zoekt. De status kan intussen veranderd zijn; de link naar de hond zelf is altijd actueel. Bij "nog in Spanje" regelt de stichting de reis na adoptie. Leeftijden zijn soms geschat door de stichting. De lijst wordt elke 6 uur automatisch opnieuw opgehaald. <a href="https://github.com/bartsperling/bartsperling.github.io/actions/workflows/windhondjes.yml" target="_blank" rel="noopener">Nu meteen ophalen</a> (alleen voor Bart, via GitHub).</p>`;}
+document.getElementById('foot').innerHTML=`<p><b>Bronnen</b>, met per organisatie het aantal windhonden:</p><ul>${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([o,c])=>`<li>${ORGS[o]?`<a href="${esc(ORGS[o])}" target="_blank" rel="noopener">${esc(o)}</a>`:esc(o)} — ${c}</li>`).join('')}</ul><p>Alleen honden die vrij zijn voor vaste adoptie: geadopteerde, gereserveerde en 'in optie'-honden staan er niet in, net als podenco's (geen echte windhond). "Via eigenaar" betekent dat de baas zelf via de stichting een nieuw thuis zoekt. De status kan intussen veranderd zijn; de link naar de hond zelf is altijd actueel. Bij "nog in Spanje" regelt de stichting de reis na adoptie. Leeftijden zijn soms geschat door de stichting. "Nieuw" zijn honden van de afgelopen 7 dagen, op basis van de datum waarop de stichting ze online zette of waarop ze hier op de lijst kwamen; bij Greyhounds in Nood Belgium is dat de datum van de foto. De lijst wordt elke 6 uur automatisch opnieuw opgehaald. <a href="https://github.com/bartsperling/bartsperling.github.io/actions/workflows/windhondjes.yml" target="_blank" rel="noopener">Nu meteen ophalen</a> (alleen voor Bart, via GitHub).</p>`;}
 document.getElementById('q').addEventListener('input',render);
 document.getElementById('sort').addEventListener('change',render);
+document.getElementById('news').addEventListener('click',()=>{const act=!on.misc.has('new');on.misc[act?'add':'delete']('new');document.querySelector('.chip[data-v=new]').setAttribute('aria-pressed',act);document.getElementById('sort').value=act?'new':'km';render();if(act)document.getElementById('bar').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 const more=document.getElementById('more');
 more.addEventListener('click',()=>{const f=document.getElementById('filters');f.classList.toggle('on');more.setAttribute('aria-expanded',f.classList.contains('on'))});
 document.getElementById('filters').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const S=on[b.dataset.k];S.has(b.dataset.v)?S.delete(b.dataset.v):S.add(b.dataset.v);b.setAttribute('aria-pressed',S.has(b.dataset.v));render()});

@@ -7,6 +7,7 @@ vorige data.json staan, zodat de lijst nooit leeg raakt door een storing.
 """
 import datetime, hashlib, io, json, os, re, sys, time
 from concurrent.futures import ThreadPoolExecutor
+from email.utils import parsedate_to_datetime
 import requests
 from bs4 import BeautifulSoup
 from PIL import Image
@@ -14,6 +15,8 @@ from PIL import Image
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..', 'windhondjes'))
 IMG = os.path.join(ROOT, 'img')
 DATA = os.path.join(ROOT, 'data.json')
+SEEN = os.path.join(ROOT, 'seen.json')
+TERUG = 14  # dagen: wie korter weg was (storing, optie die afketst) telt bij terugkomst niet als nieuw
 TODAY = datetime.date.today()
 S = requests.Session()
 S.headers['User-Agent'] = 'Mozilla/5.0 (windhondjes-overzicht; bartsperling.com)'
@@ -132,7 +135,7 @@ def pmap(f, items):
     def safe(x):
         try: return f(x)
         except Exception as e:
-            print('  overgeslagen:', x if isinstance(x, str) else x[0], '-', type(e).__name__); return None
+            print('  overgeslagen:', x if isinstance(x, str) else x['u'] if isinstance(x, dict) else x[0], '-', type(e).__name__); return None
     with ThreadPoolExecutor(6) as ex: return list(ex.map(safe, items))
 
 def dog(**k):
@@ -342,6 +345,29 @@ def fetch_img(d):
             print('  foto mislukt', d['n'], e); return None
     return 'img/' + name
 
+# ---------------- sinds wanneer ----------------
+
+def posted(d):
+    """Datum waarop de stichting deze hond online zette (YYYY-MM-DD), of None als dat niet te achterhalen is."""
+    u = d['u']
+    if 'galgosavebelgium.be' in u:          # de slug eindigt op een PHP-uniqid: eerste 8 hextekens = aanmaaktijd
+        m = re.search(r'-([0-9a-f]{13})$', u)
+        return ok_date(datetime.datetime.fromtimestamp(int(m.group(1)[:8], 16), datetime.timezone.utc).date().isoformat()) if m else None
+    if 'greyhoundsinnood.be' in u:          # geen datum op de site: uploaddatum van de foto
+        m = re.search(r'/(20\d\d-\d\d)/', d['img'])
+        if not m: return None
+        lm = S.head(d['img'], timeout=30).headers.get('last-modified')
+        day = parsedate_to_datetime(lm).date().isoformat() if lm else ''
+        return ok_date(day if day.startswith(m.group(1)) else m.group(1) + '-01')
+    h = get(u)
+    m = re.search(r'article:published_time"[^>]*content="(\d{4}-\d\d-\d\d)', h) or re.search(r'"datePublished":"(\d{4}-\d\d-\d\d)', h)
+    if m: return ok_date(m.group(1))
+    m = re.search(r'https?:(?:\\?/){2}[^"\'\s<>]+?wp-json/wp/v2/(?!pages/|users/|media/|categories/|tags/)[a-z_\-]+/\d+', h)
+    if m: return ok_date(json.loads(get(m.group(0) + '?_fields=date_gmt') or '{}').get('date_gmt', '')[:10])
+    return None
+
+def ok_date(x): return x if x and '2015' < x <= TODAY.isoformat() else None
+
 def main():
     os.makedirs(IMG, exist_ok=True)
     old = json.load(open(DATA, encoding='utf8')) if os.path.exists(DATA) else {'dogs': [], 'src': {}}
@@ -371,18 +397,39 @@ def main():
     for d, p in zip(dogs, paths):
         if p: d['i'] = p
     dogs = [d for d in dogs if d.get('i')]
+    # 'd' = online gezet door de stichting, 's' = later op onze lijst verschenen (ontbreekt bij de eerste lading)
+    now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='minutes')
+    oud = {d['u']: d for d in old.get('dogs', [])}
+    seen = json.load(open(SEEN, encoding='utf8')) if os.path.exists(SEEN) else {u: {} for u in oud}
+    grens = (TODAY - datetime.timedelta(days=TERUG)).isoformat()
+    nieuw = []
+    for d in dogs:
+        e = seen.get(d['u'])
+        if e is None or e.get('weg', '9') < grens:
+            e = {'s': now} if oud else {}
+            if oud: nieuw.append(d['n'])
+        e.pop('weg', None); seen[d['u']] = e
+        if e.get('s'): d['s'] = e['s']
+    zonder = [d for d in dogs if not d.get('d')]
+    for d in zonder: d['d'] = (oud.get(d['u']) or {}).get('d')
+    zonder = [d for d in zonder if not d['d']]
+    for d, x in zip(zonder, pmap(lambda d: posted({**d, 'img': d.get('img') or ''}), zonder)): d['d'] = x
+    hier = {d['u'] for d in dogs}
+    for u, e in seen.items():
+        if u not in hier: e.setdefault('weg', TODAY.isoformat())
+    seen = {u: e for u, e in seen.items() if e.get('weg', '9') >= grens}
+    json.dump(seen, open(SEEN, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'), sort_keys=True)
+    weg = [d['n'] for u, d in oud.items() if u not in hier]
+    print(f'Nieuw ({len(nieuw)}):', ', '.join(nieuw) or '-'); print(f'Weg ({len(weg)}):', ', '.join(weg) or '-')
     for d in dogs: d.pop('img', None)
     dogs.sort(key=lambda d: (d['where'] not in ('NL', 'BE'), d['n'].lower()))
     used = {d['i'].split('/')[-1] for d in dogs}
     for f in os.listdir(IMG):
         if f not in used: os.remove(os.path.join(IMG, f))
     same = old.get('dogs', []) == dogs
-    if same:
-        print(f'Totaal {len(dogs)} honden, geen wijzigingen.'); return
-    now = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec='minutes')
-    out = {'updated': now, 'src': report, 'dogs': dogs}
+    out = {'updated': old['updated'] if same else now, 'checked': now, 'src': report, 'dogs': dogs}
     json.dump(out, open(DATA, 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
-    print(f'Totaal {len(dogs)} honden, bijgewerkt.')
+    print(f'Totaal {len(dogs)} honden, {"geen wijzigingen" if same else "bijgewerkt"}.')
 
 if __name__ == '__main__':
     main()
