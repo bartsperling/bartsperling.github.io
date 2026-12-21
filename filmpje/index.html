@@ -50,12 +50,17 @@ function error(message,retry=true){
  statusLine.textContent=message;
  play.hidden=!retry;label.textContent='Opnieuw proberen';
  play.querySelector('small').hidden=true;play.querySelector('svg').hidden=true;
- play.onclick=()=>location.reload();
+ play.onclick=()=>{
+  const retryUrl=new URL(location.href);
+  retryUrl.searchParams.set('mp4','1');
+  retryUrl.searchParams.set('retry',Date.now().toString());
+  location.replace(retryUrl.href);
+ };
 }
 async function part(n){
  const name=id+'-'+n;
  for(let attempt=0;attempt<3;attempt++){
-  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),16000);
+  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),30000);
   try {
    const r=await fetch('./'+name+'.bin',{cache:'no-store',credentials:'omit',signal:ctrl.signal});
    if(!r.ok)throw Error('HTTP '+r.status);
@@ -71,19 +76,27 @@ function ready(){
  if(failed||started||clicked)return;
  play.hidden=false;statusLine.textContent='';
 }
-v.addEventListener('canplay',ready);
+// Some mobile browsers defer canplay until the viewer taps Play.
+let startTimer;
+function nativeControls(){
+ if(failed||started)return;
+ image.hidden=true;overlay.hidden=true;v.controls=true;
+}
 play.onclick=async()=>{
  if(failed)return;
  clicked=true;play.hidden=true;statusLine.textContent='Even laden…';
  v.muted=false;v.controls=true;
+ clearTimeout(startTimer);
+ startTimer=setTimeout(nativeControls,7000);
  try{await v.play()}catch(e){
-  if(e.name==='NotAllowedError'){clicked=false;ready();return}
+  clearTimeout(startTimer);
+  if(e.name==='NotAllowedError'){nativeControls();return}
   if(!failed)error('Afspelen is niet gelukt. Probeer het nog een keer.');
  }
 };
 v.addEventListener('playing',()=>{
  if(failed)return;
- started=true;image.hidden=true;overlay.hidden=true;
+ clearTimeout(startTimer);started=true;image.hidden=true;overlay.hidden=true;
 });
 v.addEventListener('ended',()=>{
  if(failed)return;
@@ -102,7 +115,9 @@ async function stream(){
  ms=new MediaSource();
  const opened=event(ms,'sourceopen');
  v.src=URL.createObjectURL(ms);
+ const reveal=setTimeout(ready,1800);
  await opened;
+ clearTimeout(reveal);
  const buf=ms.addSourceBuffer(type);
  ms.duration=82.03;
  for(let i=0;i<total;i++){
@@ -112,16 +127,29 @@ async function stream(){
   if(ms.readyState!=='open')return;
   const done=event(buf,'updateend');
   buf.appendBuffer(bytes);await done;
+  if(i===0)ready();
  }
  if(ms.readyState==='open')ms.endOfStream();
 }
 async function fallback(){
- const chunks=[];
- for(let i=0;i<total;i++){
-  chunks.push(await part(i));
-  if(!started)statusLine.textContent='Even laden… '+Math.round((i+1)*100/total)+'%';
+ // Use a standard fast-start MP4 for browsers without Media Source Extensions.
+ const count=8, chunks=new Array(count);
+ let next=0,loaded=0;
+ async function fetchNext(){
+  while(next<count&&!failed){
+   const i=next++;
+   chunks[i]=await part('m'+i);
+   loaded++;
+   if(loaded<count&&!failed)statusLine.textContent='Even laden… '+Math.round(loaded*100/count)+'%';
+  }
  }
- v.src=URL.createObjectURL(new Blob(chunks,{type:'video/mp4'}));
+ await Promise.all([fetchNext(),fetchNext(),fetchNext()]);
+ if(failed)return;
+ const movie=new Blob(chunks,{type:'video/mp4'});
+ chunks.length=0;
+ v.preload='none';
+ v.src=URL.createObjectURL(movie);
+ ready();
 }
 async function start(){
  if(!/^[A-Za-z0-9_-]{43}$/.test(secret))return error('Open de volledige link uit WhatsApp om het filmpje te bekijken.',false);
@@ -129,9 +157,9 @@ async function start(){
  const raw=Uint8Array.from(atob(secret.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
  key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
  part('cover').then(bytes=>{
-  image.src=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));image.hidden=started;
+  image.src=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));image.hidden=started||overlay.hidden;
  }).catch(()=>{});
- if(window.MediaSource && MediaSource.isTypeSupported(type))await stream();
+ if(window.MediaSource && MediaSource.isTypeSupported(type) && !new URLSearchParams(location.search).has('mp4'))await stream();
  else await fallback();
 }
 start().catch(e=>{if(!failed)error(e.name==='OperationError'?'De kijklink klopt niet. Open de volledige link uit WhatsApp.':'Laden lukt even niet. Controleer je internetverbinding en probeer het opnieuw.',e.name!=='OperationError')});
