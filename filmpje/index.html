@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="theme-color" content="#090909">
+<meta property="og:title" content="Een filmpje voor jou">
+<meta property="og:description" content="Tik om te kijken met geluid · 1:22">
+<meta property="og:type" content="website">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; img-src blob: data:; media-src blob:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="data:,">
+<title>Een filmpje voor jou</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#090909;color:#fff;font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;min-height:100dvh;color-scheme:dark}
+main{width:min(100vw,100vh,850px);width:min(100vw,100dvh,850px);position:relative;aspect-ratio:1/1;isolation:isolate}
+video,img,.shade{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;display:block}
+.shade{background:linear-gradient(transparent 62%,rgba(0,0,0,.81));display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:0 12px 7%;gap:16px}
+button{color:#1a1302;background:#ffdd4a;display:flex;gap:11px;align-items:center;justify-content:center;padding:0 24px;height:58px;border:0;border-radius:32px;cursor:pointer;font:750 18px system-ui,sans-serif;box-shadow:0 2px 18px #0005;touch-action:manipulation}
+button:active{transform:scale(.97)}
+button:focus-visible{outline:3px solid white;outline-offset:3px}
+svg{fill:currentColor;width:18px;height:18px}
+small{font-size:15px;opacity:.72;font-weight:600}
+p{margin:0;text-align:center;padding:9px 16px;color:#fff;font-size:16px;line-height:1.45;text-wrap:balance;background:#101010cf;border-radius:15px;max-width:340px}
+p:empty{display:none}
+.shade.error{background:rgba(0,0,0,.8);justify-content:center;padding:16px}
+</style>
+</head>
+<body>
+<main>
+ <video playsinline preload="auto" controlslist="nodownload" aria-label="Filmpje met geluid"></video>
+ <img alt="" hidden>
+ <div class="shade">
+  <p role="status" aria-live="polite">Filmpje laden…</p>
+  <button hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 2.8c0-1.6 1.4-2.2 2.7-1.4l12.1 7.1c1.3.8 1.3 2.2 0 3L5.7 18.6c-1.3.8-2.7.2-2.7-1.4Z"/></svg><span>Afspelen</span><small>1:22</small></button>
+ </div>
+</main>
+<script>
+'use strict';
+const v=document.querySelector('video'), image=document.querySelector('img'), overlay=document.querySelector('.shade'), play=document.querySelector('button'), label=document.querySelector('span'), statusLine=document.querySelector('p');
+const secret=location.hash.slice(1).trim();
+const total=21, id='374ab09c', type='video/mp4; codecs="avc1.64001f, mp4a.40.2"';
+let key,ms,failed=false,clicked=false,started=false;
+const pauseFor=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+function error(message,retry=true){
+ failed=true;overlay.hidden=false;overlay.classList.add('error');
+ statusLine.textContent=message;
+ play.hidden=!retry;label.textContent='Opnieuw proberen';
+ play.querySelector('small').hidden=true;play.querySelector('svg').hidden=true;
+ play.onclick=()=>location.reload();
+}
+async function part(n){
+ const name=id+'-'+n;
+ for(let attempt=0;attempt<3;attempt++){
+  const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),16000);
+  try {
+   const r=await fetch('./'+name+'.bin',{cache:'no-store',credentials:'omit',signal:ctrl.signal});
+   if(!r.ok)throw Error('HTTP '+r.status);
+   const b=new Uint8Array(await r.arrayBuffer());
+   return await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:new TextEncoder().encode(name)},key,b.subarray(12));
+  }catch(e){
+   if(e.name==='OperationError'||attempt===2)throw e;
+   await pauseFor(350*(attempt+1));
+  }finally{clearTimeout(timeout)}
+ }
+}
+function ready(){
+ if(failed||started||clicked)return;
+ play.hidden=false;statusLine.textContent='';
+}
+v.addEventListener('canplay',ready);
+play.onclick=async()=>{
+ if(failed)return;
+ clicked=true;play.hidden=true;statusLine.textContent='Even laden…';
+ v.muted=false;v.controls=true;
+ try{await v.play()}catch(e){
+  if(e.name==='NotAllowedError'){clicked=false;ready();return}
+  if(!failed)error('Afspelen is niet gelukt. Probeer het nog een keer.');
+ }
+};
+v.addEventListener('playing',()=>{
+ if(failed)return;
+ started=true;image.hidden=true;overlay.hidden=true;
+});
+v.addEventListener('ended',()=>{
+ if(failed)return;
+ started=false;clicked=false;v.controls=false;overlay.hidden=false;image.hidden=!image.src;
+ label.textContent='Nog een keer';ready();
+});
+v.addEventListener('error',()=>{if(!failed)error('Open de link in Chrome om het filmpje af te spelen.')});
+function event(target,name){
+ return new Promise((resolve,reject)=>{
+  const clear=()=>{target.removeEventListener(name,ok);target.removeEventListener('error',bad)};
+  const ok=()=>{clear();resolve()},bad=()=>{clear();reject(Error('media'))};
+  target.addEventListener(name,ok);target.addEventListener('error',bad);
+ });
+}
+async function stream(){
+ ms=new MediaSource();
+ const opened=event(ms,'sourceopen');
+ v.src=URL.createObjectURL(ms);
+ await opened;
+ const buf=ms.addSourceBuffer(type);
+ ms.duration=82.03;
+ for(let i=0;i<total;i++){
+  while(!failed && v.buffered.length && v.buffered.end(v.buffered.length-1)-v.currentTime> (clicked?16:4))await pauseFor(220);
+  if(failed)return;
+  const bytes=await part(i);
+  if(ms.readyState!=='open')return;
+  const done=event(buf,'updateend');
+  buf.appendBuffer(bytes);await done;
+ }
+ if(ms.readyState==='open')ms.endOfStream();
+}
+async function fallback(){
+ const chunks=[];
+ for(let i=0;i<total;i++){
+  chunks.push(await part(i));
+  if(!started)statusLine.textContent='Even laden… '+Math.round((i+1)*100/total)+'%';
+ }
+ v.src=URL.createObjectURL(new Blob(chunks,{type:'video/mp4'}));
+}
+async function start(){
+ if(!/^[A-Za-z0-9_-]{43}$/.test(secret))return error('Open de volledige link uit WhatsApp om het filmpje te bekijken.',false);
+ if(!window.crypto?.subtle)return error('Open de link in Chrome om het filmpje af te spelen.',false);
+ const raw=Uint8Array.from(atob(secret.replace(/-/g,'+').replace(/_/g,'/')+'='),c=>c.charCodeAt(0));
+ key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+ part('cover').then(bytes=>{
+  image.src=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}));image.hidden=started;
+ }).catch(()=>{});
+ if(window.MediaSource && MediaSource.isTypeSupported(type))await stream();
+ else await fallback();
+}
+start().catch(e=>{if(!failed)error(e.name==='OperationError'?'De kijklink klopt niet. Open de volledige link uit WhatsApp.':'Laden lukt even niet. Controleer je internetverbinding en probeer het opnieuw.',e.name!=='OperationError')});
+</script>
+</body>
+</html>
