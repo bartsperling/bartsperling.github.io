@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#101113">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob: data:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Saartje · De hond uit Nuenen — Montage 07</title>
+<link rel="icon" href="paw.svg" type="image/svg+xml">
+<link rel="stylesheet" href="review.css">
+<script defer src="icons.js"></script><script defer src="zip.js"></script><script defer src="review.js"></script><script defer src="timing.js"></script>
+</head>
+<body>
+<header>
+ <img src="paw.svg" width="36" height="36" alt="">
+ <h1>Saartje <small>De hond uit Nuenen</small></h1><span class="version">V7</span>
+ <div class="grow"></div>
+ <button id="input" class="i" data-i="settings-2" aria-label="Microfoon kiezen en testen" title="Microfoon kiezen en testen"></button><button id="help" class="i" title="Sneltoetsen en uitleg" aria-label="Sneltoetsen en uitleg" data-i="keyboard"></button>
+ <button id="export" class="btn prime" disabled><i data-i="download"></i><span>Exporteer<span class="wide"> feedback</span></span></button>
+</header>
+<main>
+ <section id="studio" aria-label="Videospeler">
+  <div id="stage">
+   <div id="screen">
+    <video id="film" playsinline preload="auto" disablepictureinpicture></video>
+    <canvas id="cutlayer" hidden width="900" height="900"></canvas><canvas id="sketch" width="1080" height="1080"></canvas>
+    <button id="bigplay" hidden aria-label="Afspelen" data-i="play"></button>
+    <div id="penbar" hidden><button title="Geel" data-color="#ffce53"></button><button title="Rood" data-color="#ff565d"></button><button title="Blauw" data-color="#47d8ff"></button><button data-i="undo-2" id="undo" title="Laatste lijn weg"></button><button id="drawdone">Klaar</button></div>
+   </div>
+   <div id="opening"><div id="load"><div class="spinner"></div><strong id="state">Montage openen…</strong></div>
+    <div id="locked" hidden>
+      <img src="paw.svg" width="52" height="52" alt="">
+      <h2>Besloten montage</h2><p id="lockedmsg">Open de persoonlijke kijklink of kies het videobestand op je apparaat.</p>
+      <form id="keyform"><input id="pass" autocomplete="off" type="password" placeholder="Kijkcode" aria-label="Kijkcode"><button class="btn prime">Open</button></form>
+      <button id="filepick" class="btn ghost"><i data-i="folder-open"></i>Lokale video kiezen</button>
+    </div>
+   </div>
+   <input type="file" id="localfilm" hidden accept="video/mp4,video/*">
+  </div>
+  <div class="desk">
+   <div class="transport">
+    <button id="toggle" title="Afspelen / pauze (spatie)" aria-label="Afspelen" data-i="play"></button>
+    <button id="back" class="i" title="Eén beeld terug (←)" aria-label="Eén beeld terug" data-i="step-back"></button>
+    <button id="next" class="i" title="Eén beeld verder (→)" aria-label="Eén beeld verder" data-i="step-forward"></button>
+    <div class="time"><span id="tc">00:00:00</span><span class="duration"> / 01:22:00</span></div>
+    <div class="grow"></div>
+    <button class="i" id="cc" hidden title="Alle tekst aan of uit" aria-label="Alle tekst tonen" aria-pressed="true">CC</button>
+    <button class="i" id="vol" data-i="volume-2" aria-label="Geluid aan of uit" title="Geluid aan of uit (M)"></button>
+    <button class="i" id="speed" title="Afspeelsnelheid" aria-label="Afspeelsnelheid">1×</button>
+    <button class="i" id="expand" data-i="maximize" title="Groot beeld (F)" aria-label="Groot beeld"></button>
+   </div>
+   <div id="timeline" tabindex="0" role="slider" aria-label="Spoelen door de montage" aria-valuemin="0" aria-valuemax="82" aria-valuenow="0">
+    <div id="scale"></div><div id="strip"><canvas id="frames"></canvas></div><div id="audio"><canvas id="wave"></canvas></div>
+    <div id="pins"></div><div id="playhead"></div><span id="hover" hidden></span>
+   </div>
+   <div class="location"><i data-i="clapperboard"></i><span id="scene">Intro</span><span id="spec">1080 × 1080&nbsp; · &nbsp;24 fps</span></div>
+  </div>
+ </section>
+ <aside>
+  <nav><button id="showNotes" class="on">Feedback <b id="count">0</b></button><button id="showShots">Scènes <b id="total"></b></button><button id="timing" disabled>Timing</button><div class="grow"></div><button id="filter" data-i="circle-check" title="Afgehandelde feedback verbergen" aria-label="Afgehandelde feedback verbergen"></button></nav>
+  <div id="list"></div>
+  <div id="compose">
+   <div id="draft">
+    <div class="topline"><button id="at" title="Naar deze tijdcode"><i data-i="clock-3"></i><span id="stamp">00:00:00</span></button><span id="target"></span><button id="cancel" class="i" data-i="x" title="Concept wissen" aria-label="Concept wissen" hidden></button></div>
+    <textarea id="note" rows="2" placeholder="Wat wil je hier aanpassen?" aria-label="Je feedback"></textarea>
+    <div id="voice" hidden><span class="live"></span><canvas id="meter" width="260" height="32"></canvas><span id="elapsed">0:00</span><button id="stop" class="btn"><i data-i="square"></i>Stop</button></div>
+    <div id="listen" hidden><audio id="clip" controls></audio><button id="delclip" class="i" title="Opname verwijderen" aria-label="Opname verwijderen" data-i="trash-2"></button></div>
+    <div id="actions"><button id="record" class="btn" title="Inspreken (R)"><i data-i="mic"></i><span>Inspreken</span></button><button class="i" id="pen" data-i="pencil" title="Teken op het beeld (D)" aria-label="Teken op het beeld"></button><div class="grow"></div><button class="btn prime" id="save" disabled title="Feedback bewaren (Enter)"><span>Bewaar</span><i data-i="arrow-up"></i></button></div>
+   </div>
+   <div class="stored"><i data-i="hard-drive"></i><span id="storage">Alleen in deze browser bewaard</span></div>
+  </div>
+ </aside>
+</main>
+<template id="timingPanel">
+ <div class="tpanel">
+ <div class="row"><strong>Timing afstellen</strong><div class="grow"></div><button id="near" title="Kies de knip die het dichtst bij het huidige beeld ligt">Bij afspeelkop</button></div>
+ <div class="row"><button id="before" class="i" aria-label="Vorige overgang" data-i="step-back"></button><select id="cutChoice" aria-label="Overgang"></select><button id="after" class="i" aria-label="Volgende overgang" data-i="step-forward"></button></div>
+ <select id="wordChoice" aria-label="Verschuif beeld of titel">
+ <option value="edge">Beeld en ‘Saartje!’</option><option value="0">Alleen ‘Saartje!’</option>
+ <option value="1">Titel · De</option><option value="2">Titel · hond</option><option value="3">Titel · uit</option><option value="4">Titel · Nuenen!</option></select>
+ <div class="info"><span id="cutTime"></span><span id="offset"></span></div>
+ <canvas id="cutWave" width="640" height="108" aria-hidden="true"></canvas>
+ <div class="row"><button id="minus" class="btn" aria-label="Een beeld eerder">−1</button><input id="cutRange" aria-label="Tijdstip in beelden" type="range" min="0" max="0" step="1"><button id="plus" class="btn" aria-label="Een beeld later">+1</button></div>
+ <div id="cutInfo"></div>
+ <div class="row"><button id="loop" class="btn prime" data-play="loop">Herhaal rond dit punt</button><button id="restore" class="i" title="Dit punt terugzetten" aria-label="Dit punt terugzetten" data-i="undo-2"></button></div>
+ <section class="modifications"><div class="row"><strong>Wijzigingen <b id="changed">0</b></strong><div class="grow"></div><button id="restoreAll">Alles terugzetten</button></div><div id="changes"></div><p>Je kiest per beeld van 1/24 seconde. Je aanpassingen zijn zichtbaar in de speler en gaan mee in de feedback-zip.</p></section>
+ </div>
+</template>
+<dialog id="devices">
+ <div class="dhead"><h2>Microfoon</h2><button id="closemic" class="i" data-i="x" aria-label="Sluiten"></button></div>
+ <p id="micmessage">Sta microfoontoegang toe en zeg iets. De test bewaart geen geluid.</p>
+ <label for="source">Invoerapparaat</label>
+ <select id="source"><option value="">Standaardmicrofoon</option></select>
+ <div class="level"><div id="level"></div></div>
+ <div class="microw"><span id="feedback" role="status">Verbinden…</span><button class="btn prime" id="okmic">Klaar</button></div>
+</dialog>
+<dialog id="dialog">
+ <div class="dhead"><h2>Feedback geven</h2><button id="close" class="i" data-i="x" aria-label="Sluiten"></button></div>
+ <p>Klik op de tijdlijn of kies een scène. Zodra je begint te typen, tekenen of inspreken, pauzeert de clip en blijft die tijdcode vaststaan.</p>
+ <dl><dt>Afspelen of pauzeren</dt><dd>Spatie</dd><dt>Een beeld terug of vooruit</dt><dd>← &nbsp; →</dd><dt>Vijf seconden springen</dt><dd>Shift + ← / →</dd><dt>Opname starten of stoppen</dt><dd>R</dd><dt>Tekenen</dt><dd>D</dd><dt>Bewaren</dt><dd>Enter</dd><dt>Groot beeld</dt><dd>F</dd></dl>
+ <p>Geef de browser toegang tot je microfoon. Klik na het inspreken op <strong>Stop</strong>, luister terug en kies <strong>Bewaar</strong>. De tijdcode toont minuten, seconden en beeldnummer bij 24 beelden per seconde.</p>
+ <p>Open <strong>Timing</strong> om een knip te verschuiven. Sleep de gele lijn op de geluidsgolf of klik op −1 of +1 voor één beeld. Kies een woord in het tweede menu om het kleuraccent precies op de zang te zetten. Met <strong>CC</strong> zet je alle tekst aan of uit. Onder <strong>Scènes</strong> kun je onder meer de solo, de explosie en beide fragmenten met Tako herhalen. Druk op pauze om te stoppen. Met <strong>Herhaal rond dit punt</strong> hoor je de wijziging direct.</p><p>Feedback blijft in deze browser op dit apparaat. Download vóór het wissen van browsergegevens of het sluiten van een privévenster je zipbestand. Deel het in de chat voor de volgende montage.</p>
+ <button id="import" class="btn ghost"><i data-i="upload"></i>Feedback uit zip openen</button>
+ <input id="inputzip" type="file" accept=".zip" hidden>
+</dialog>
+<div id="toast" role="status" hidden></div>
+</body></html>
