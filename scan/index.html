@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Fried food consumed</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#000000">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="modulepreload" href="./three-0.170.0.module.min.js">
+<link rel="preload" href="./eb-garamond-500.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face{font-family:"EB Garamond";font-weight:500;src:url(./eb-garamond-500.woff2) format("woff2")}
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;background:#000;color:#d8d0c0;font:500 17px/1.4 "EB Garamond",Garamond,"Times New Roman",serif}
+#spel{position:fixed;inset:0;width:100%;height:100%}
+#spel{touch-action:none;cursor:pointer;outline:0;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="spel" tabindex="0" aria-label="A spinning fried snack. Tap to break off a piece, drag to turn it."></canvas>
+
+<style>
+#einde{position:fixed;inset:0;display:grid;place-content:center;text-align:center;opacity:0;pointer-events:none;background:#000}
+#einde.aan{opacity:1;transition:opacity .45s linear}
+#einde.uit h2{opacity:0;transition:opacity .9s linear}
+#einde h2{margin:0;font-weight:500;font-size:min(14.7vw,24vh);line-height:.98;color:#7d0a0a;text-transform:uppercase;transform:scaleY(1.14)}
+#einde.aan h2{animation:groei 7s linear forwards}
+@keyframes groei{from{transform:scale(.9,1.03)}to{transform:scale(1.05,1.2)}}
+#einde span{display:block}
+@media (min-aspect-ratio:1/1){#einde h2{font-size:min(7.7vw,40vh);white-space:nowrap}#einde span{display:inline}}
+</style>
+<section id="einde" aria-live="polite"><h2 id="kop"></h2></section>
+
+<script type="importmap">{"imports":{"three":"./three-0.170.0.module.min.js"}}</script>
+<script type="module">
+import * as T from 'three';
+const $=i=>document.getElementById(i), rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a), clamp=(x,a,b)=>x<a?a:x>b?b:x, mix=(a,b,t)=>a+(b-a)*t;
+const stil=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- De vijf snacks. Vorm = afstand tot de buitenkant; x is de lengterichting. ---------- */
+const rond=(a,b,r)=>Math.min(Math.max(a,b),0)+Math.hypot(Math.max(a,0),Math.max(b,0))-r;
+const SNACKS=[
+{ naam:'kroket', doos:[1.62,.62,.62], cel:.052, dik:.10, gat:.02, bobbel:.55, stand:.42,
+  vorm(x,y,z){return rond(Math.hypot(y,z)-.22,Math.abs(x)-1.18,.32)},
+  korst:['#6b2a05','#b85a0d','#e08a24'], deeg:'#d9a050', huid:'paneer', meel:3000, korrel:.78,
+  vulling:'ragout', vul(x,y,z,t){return tmpV.set('#b9783a').lerp(LICHT.set('#dba764'),t)},
+  draden:26, dradenK:['#c58d4c','#b87e3e','#d09a58'], dikte:.125, seg:.085, stroop:1,
+  groente:['#7a3820','#8a4226','#6b2e1a','#5c7a2a'], groenN:60, hap:[.52,.35,.17], kaalhap:[.8,.55,.05], grof:.55 },
+{ naam:'bamischijf', doos:[1.72,.66,1.72], cel:.062, dik:.15, gat:.075, bobbel:1, stand:1.02,
+  vorm(x,y,z){return rond(Math.hypot(x,z)-1.23,Math.abs(y)-.16,.27)},
+  korst:['#7d3206','#c4650f','#eb9a2c'], deeg:'#edbd68', huid:'paneer', meel:4200, korrel:1,
+  vulling:'bami', vul(x,y,z,t){return tmpV.set('#9a5a1c').multiplyScalar(.75+.6*t)},
+  draden:88, dradenK:['#d8912f','#c67a22','#e3a548','#b86a1c'], dikte:.074,
+  groente:['#e8641b','#e8641b','#5f8f2c','#86a83a','#d9796a'], groenN:60, hap:[.74,.40,.20], kaalhap:[.95,.68,.10], grof:1 },
+{ naam:'eierbal', doos:[1.30,1.30,1.30], cel:.062, dik:.11, gat:.01, bobbel:.8, stand:.35,
+  vorm(x,y,z){return Math.hypot(x*.97,y,z)-1.12},
+  korst:['#74300a','#c06212','#e8982e'], deeg:'#e3b058', huid:'paneer', meel:3600, korrel:.95,
+  vulling:'ei', vul(x,y,z,t){const e=Math.hypot(x/.80,y/.62,z/.62)+(t-.5)*.03,d=Math.hypot(x+.06,y,z);
+    return d<.35?tmpV.set('#f0a012').lerp(LICHT.set('#ffc83a'),t*.8):e<1?tmpV.set('#efe6d2').lerp(LICHT.set('#fffaf0'),t):tmpV.set('#a8701c').lerp(LICHT.set('#d9a03a'),t)},
+  draden:26, dradenK:['#c98d2c','#b87a22','#d6a03e'], dikte:.12, seg:.085, stroop:1, schil:.30,
+  groente:['#5c8a2c','#6f9c36','#4d7826'], groenN:44, hap:[.68,.42,.14], kaalhap:[.8,.72,.14], grof:.8 },
+{ naam:'frikandel', doos:[1.80,.52,.42], cel:.047, dik:.085, gat:0, bobbel:.32, stand:.40,
+  vorm(x,y,z){const q=y+.10*x*x-.13;return rond(Math.hypot(q,z)-.10,Math.abs(x)-1.44,.21)},
+  korst:['#2c140b','#52290f','#7c4320'], deeg:'#93654c', huid:'vel', meel:0, korrel:1,
+  vulling:'vlees', vul(x,y,z,t){return tmpV.set('#86604c').lerp(LICHT.set('#b79078'),t)},
+  draden:0, dradenK:['#a06a50'], dikte:.05,
+  groente:['#d9b59a','#7a4030','#c79a80'], groenN:60, hap:[.36,.34,.06], kaalhap:[.46,.42,.02], grof:.4 },
+{ naam:'mexicano', doos:[1.68,.44,.76], cel:.050, dik:.09, gat:0, bobbel:.4, stand:.55,
+  vorm(x,y,z){const c=.5+.5*Math.cos(x*10.2),h=.135+.10*c;return rond(Math.max(Math.abs(x)-1.44,Math.abs(z)-(.52+.035*c)),Math.abs(y)-h,.10)*.86},
+  korst:['#48190a','#8a3a12','#bd641f'], deeg:'#ad6540', huid:'vel', meel:0, korrel:1,
+  vulling:'vlees', vul(x,y,z,t){return tmpV.set('#8c4a30').lerp(LICHT.set('#c2805a'),t)},
+  draden:0, dradenK:['#a06a50'], dikte:.05,
+  groente:['#c81e12','#e0301a','#3f8a2a','#e8d8b8','#d98a1a'], groenN:60, hap:[.46,.42,.06], kaalhap:[.56,.5,.02], grof:.5 }];
+/* start willekeurig, daarna komen ze alle vijf langs voordat er een terugkomt */
+let S,rij=[];const kies=()=>{if(!rij.length){rij=SNACKS.slice().sort(()=>Math.random()-.5);if(rij[0]===S)rij.push(rij.shift())}S=rij.shift()};
+const tmpV=new T.Color,LICHT=new T.Color;kies();
+
+/* ---------- ruis ---------- */
+const hs=(x,y,z)=>{let h=Math.imul(x,374761393)^Math.imul(y,668265263)^Math.imul(z,2147483647-1274126177);h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296};
+const ruis=(x,y,z)=>{const X=Math.floor(x),Y=Math.floor(y),Z=Math.floor(z);let a=x-X,b=y-Y,c=z-Z;a*=a*(3-2*a);b*=b*(3-2*b);c*=c*(3-2*c);
+  return mix(mix(mix(hs(X,Y,Z),hs(X+1,Y,Z),a),mix(hs(X,Y+1,Z),hs(X+1,Y+1,Z),a),b),mix(mix(hs(X,Y,Z+1),hs(X+1,Y,Z+1),a),mix(hs(X,Y+1,Z+1),hs(X+1,Y+1,Z+1),a),b),c)};
+
+/* ---------- toneel ---------- */
+const gl=new T.WebGLRenderer({canvas:$('spel'),antialias:true,powerPreference:'high-performance'});
+gl.shadowMap.enabled=true;gl.shadowMap.type=T.PCFShadowMap;gl.toneMapping=T.ACESFilmicToneMapping;gl.toneMappingExposure=1.12;gl.setClearColor('#000');
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(24,1,1,60);
+const zon=new T.DirectionalLight('#ffdfae',4.1);zon.position.set(-4.2,7.5,5);zon.castShadow=true;zon.shadow.mapSize.set(1024,1024);Object.assign(zon.shadow.camera,{left:-3.4,right:3.4,top:3.4,bottom:-3.4,near:1,far:18});zon.shadow.bias=-.004;zon.shadow.normalBias=.05;zon.shadow.radius=4;zon.shadow.intensity=.82;
+const rand=new T.DirectionalLight('#ffb23c',2.6);rand.position.set(5,2.5,-5);
+const vul=new T.PointLight('#ff9d3a',9,9);vul.position.set(2.6,-.9,3.2);
+sc.add(zon,rand,vul,new T.HemisphereLight('#e9c98d','#3a1f08',.85));
+
+/* klei: zachte hobbeltjes in het oppervlak */
+function klei(o,sterk=.05,schaal=9,kier=0){const m=new T.MeshStandardMaterial({roughness:.72,metalness:0,...o});
+  m.onBeforeCompile=s=>{
+    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vK;').replace('#include <begin_vertex>','#include <begin_vertex>\nvK=position;\n#ifdef USE_INSTANCING\nvK=position*.07+instanceMatrix[3].xyz;\n#endif');
+    s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vK;uniform mat3 normalMatrix;
+float h3(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+vec4 n4(vec3 x){vec3 i=floor(x),w=fract(x),u=w*w*(3.-2.*w),d=6.*w*(1.-w);float a=h3(i),b=h3(i+vec3(1,0,0)),c=h3(i+vec3(0,1,0)),e=h3(i+vec3(1,1,0)),f=h3(i+vec3(0,0,1)),g=h3(i+vec3(1,0,1)),h=h3(i+vec3(0,1,1)),j=h3(i+vec3(1,1,1));
+float k1=b-a,k2=c-a,k3=f-a,k4=a-b-c+e,k5=a-c-f+h,k6=a-b-f+g,k7=-a+b+c-e+f-g-h+j;
+return vec4(a+k1*u.x+k2*u.y+k3*u.z+k4*u.x*u.y+k5*u.y*u.z+k6*u.z*u.x+k7*u.x*u.y*u.z,d*vec3(k1+k4*u.y+k6*u.z+k7*u.y*u.z,k2+k5*u.z+k4*u.x+k7*u.z*u.x,k3+k6*u.x+k5*u.y+k7*u.x*u.y));}
+vec4 bult(){vec3 q=vK+20.;vec4 a=n4(q*${schaal.toFixed(1)}),b=n4(q*${(schaal*2.9).toFixed(1)}+7.);return vec4(a.x*.65+b.x*.35,a.yzw*.65+b.yzw*${(.35*2.2).toFixed(2)});}`)
+    .replace('#include <color_fragment>',`#include <color_fragment>\nvec4 bu=bult();diffuseColor.rgb*=mix(1.,smoothstep(.18,.78,bu.x)*1.15+.42,${kier.toFixed(2)});`)
+    .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>\n{vec3 g=normalMatrix*bu.yzw*${(sterk).toFixed(3)};normal=normalize(normal-(g-dot(g,normal)*normal));}`)};
+  m.customProgramCacheKey=()=>sterk+'|'+schaal+'|'+kier;return m}
+
+/* ---------- het snackvolume: korst en vulling als twee velden ---------- */
+const MAX=90000;let NX,NY,NZ,C,OX,OY,OZ,NN,DIK;
+const basis=new Float32Array(MAX),korstV=new Float32Array(MAX),vulV=new Float32Array(MAX),verf=new Float32Array(MAX),hapR=new Float32Array(MAX);
+function rooster(){C=S.cel;[NX,NY,NZ]=S.doos.map(h=>Math.ceil(2*h/C)+1);NN=NX*NY*NZ;OX=-(NX-1)*C/2;OY=-(NY-1)*C/2;OZ=-(NZ-1)*C/2;DIK=S.dik}
+const sd=(x,y,z)=>S.vorm(x,y,z)+((ruis(x*2.3+9,y*2.3,z*2.3)-.5)*.13+(ruis(x*6,y*6+5,z*6)-.5)*.03)*S.bobbel;
+function vulVeld(){rooster();for(let k=0,i=0;k<NZ;k++)for(let j=0;j<NY;j++)for(let n=0;n<NX;n++,i++){const x=OX+n*C,y=OY+j*C,z=OZ+k*C,d=sd(x,y,z);basis[i]=d;korstV[i]=Math.max(d,-(d+DIK));vulV[i]=d+DIK+S.gat+(ruis(x*6+40,y*6,z*6)-.5)*(S.gat?.12:.02);verf[i]=clamp((ruis(x*3+3,y*3,z*3)*.7+ruis(x*7,y*7,z*7+7)*.3-.2)*1.65,0,1);hapR[i]=(ruis(x*5,y*5,z*5)-.5)*.36+(ruis(x*11,y*11,z*11)-.5)*.10;hapR[i]*=S.grof}}
+const lees=(v,x,y,z)=>{const a=clamp((x-OX)/C,0,NX-1.001),b=clamp((y-OY)/C,0,NY-1.001),c=clamp((z-OZ)/C,0,NZ-1.001),X=a|0,Y=b|0,Z=c|0,p=a-X,q=b-Y,r=c-Z,i=X+NX*(Y+NY*Z),J=NX,K=NX*NY;
+  return mix(mix(mix(v[i],v[i+1],p),mix(v[i+J],v[i+J+1],p),q),mix(mix(v[i+K],v[i+K+1],p),mix(v[i+J+K],v[i+J+K+1],p),q),r)};
+/* surface nets: veld -> gladde kleihuid */
+const idx=new Int32Array(MAX);
+function huid(v,geo,kleur){const P=[],I=[],K=[],J=NX,L=NX*NY,o=[0,1,J,J+1,L,L+1,L+J,L+J+1];idx.fill(-1);
+  for(let k=0;k<NZ-1;k++)for(let j=0;j<NY-1;j++)for(let n=0,i=NX*(j+NY*k);n<NX-1;n++,i++){let m=0;for(let c=0;c<8;c++)if(v[i+o[c]]<0)m|=1<<c;if(!m||m===255)continue;
+    let x=0,y=0,z=0,t=0;for(let a=0;a<8;a++)for(let b=1;b<8;b<<=1){if(a&b)continue;const c=a|b;if((m>>a&1)===(m>>c&1))continue;const f=v[i+o[a]],g=v[i+o[c]],s=f/(f-g);x+=(a&1)+(b===1?s:0);y+=(a>>1&1)+(b===2?s:0);z+=(a>>2&1)+(b===4?s:0);t++}
+    x=OX+(n+x/t)*C;y=OY+(j+y/t)*C;z=OZ+(k+z/t)*C;idx[i]=P.length/3;P.push(x,y,z);kleur(x,y,z,K)}
+  for(let k=1;k<NZ-1;k++)for(let j=1;j<NY-1;j++)for(let n=1,i=1+NX*(j+NY*k);n<NX-1;n++,i++){const a=v[i]<0;
+    for(const[d,p,q]of[[1,J,L],[J,L,1],[L,1,J]]){if(a===(v[i+d]<0))continue;const A=idx[i-p-q],B=idx[i-q],D=idx[i],E=idx[i-p];if((A|B|D|E)<0)continue;a?I.push(A,B,D,A,D,E):I.push(A,D,B,A,E,D)}}
+  geo.setIndex(I);geo.setAttribute('position',new T.Float32BufferAttribute(P,3));geo.setAttribute('color',new T.Float32BufferAttribute(K,3));geo.deleteAttribute('normal');geo.computeVertexNormals();geo.boundingSphere=new T.Sphere(new T.Vector3,2.2)}
+const kl=s=>new T.Color(s),K0=new T.Color,K1=new T.Color,K2=new T.Color,KD=new T.Color,tmpK=new T.Color;
+const korstKleur=(x,y,z)=>{const t=lees(verf,x,y,z);return t<.5?tmpK.lerpColors(K0,K1,t*2):tmpK.lerpColors(K1,K2,t*2-1)};
+const kKorst=(x,y,z,A)=>{const d=lees(basis,x,y,z);korstKleur(x,y,z);tmpK.lerp(KD,clamp((-d-.035)/(DIK*.35),0,1)*.92);A.push(tmpK.r,tmpK.g,tmpK.b)};
+const kVul=(x,y,z,A)=>{const k=S.vul(x,y,z,lees(verf,x,y,z));A.push(k.r,k.g,k.b)};
+
+const snack=new T.Group;sc.add(snack);
+const gK=new T.BufferGeometry,gV=new T.BufferGeometry;
+const VEL={paneer:klei({vertexColors:true,side:2,roughness:.7},.62,13,.85),vel:klei({vertexColors:true,side:2,roughness:.46},.34,11,.7)};
+const BINNEN={bami:klei({vertexColors:true,roughness:.6,emissive:'#4a2206',emissiveIntensity:.35},.4,8,.5),ragout:klei({vertexColors:true,roughness:.36},.22,6,.3),ei:klei({vertexColors:true,roughness:.42},.12,6,.12),vlees:klei({vertexColors:true,roughness:.66},.7,17,.75)};
+const mK=new T.Mesh(gK,VEL.paneer),mV=new T.Mesh(gV,BINNEN.bami);
+mK.castShadow=mK.receiveShadow=mV.castShadow=mV.receiveShadow=true;snack.add(mK,mV);
+
+/* ---------- paneermeel, groente en brokken ---------- */
+const D=new T.Object3D,M4=new T.Matrix4,V=new T.Vector3,NUL=new T.Matrix4().makeScale(0,0,0);
+function brokVorm(det,sterk,plat=1){const g=new T.IcosahedronGeometry(1,det),p=g.attributes.position;for(let i=0;i<p.count;i++){V.fromBufferAttribute(p,i);const s=1+(ruis(V.x*1.7+5,V.y*1.7+5,V.z*1.7+5)-.5)*sterk;p.setXYZ(i,V.x*s,V.y*s*plat,V.z*s)}g.computeVertexNormals();if(det){const q=g.attributes.normal;for(let i=0;i<p.count;i++){V.set(p.getX(i),p.getY(i)/plat/plat,p.getZ(i)).normalize();q.setXYZ(i,V.x,V.y,V.z)}}return g}
+function zwerm(geo,mat,n){const m=new T.InstancedMesh(geo,mat,n);m.frustumCulled=false;m.castShadow=m.receiveShadow=true;for(let i=0;i<n;i++){m.setMatrixAt(i,NUL);m.setColorAt(i,tmpK.set('#fff'))}return m}
+const NM=4200,NG=60,NL=420,NB=70;
+const meel=zwerm(brokVorm(0,1.2),klei({roughness:.78},.45,22,.35),NM);snack.add(meel);
+const groen=zwerm(new T.BoxGeometry(1,.75,.85,2,2,2),klei({roughness:.55},.2,12),NG);snack.add(groen);
+const los=zwerm(brokVorm(1,1),klei({roughness:.78},.4,22,.35),NL),brok=zwerm(brokVorm(2,.9,.42),klei({roughness:.75},.5,14,.7),NB);sc.add(los,brok);
+let meelP=[],groenP=[];const losP=[],brokP=[];let losN=0,brokN=0;
+
+/* ---------- slierten: kettinkjes die vastzitten tot jij ze lostrekt ---------- */
+const NS=88,PS=17,TUS=2,RING=(PS-1)*TUS+1,ZIJ=6;let DIKTE=.074,SEG=.15;
+const pos=new Float32Array(NS*PS*3),oud=new Float32Array(NS*PS*3),rust=new Float32Array(NS*PS*3),vast=new Uint8Array(NS*PS),weg=new Uint8Array(NS);
+const gS=new T.BufferGeometry,sP=new Float32Array(NS*RING*ZIJ*3),sN=new Float32Array(sP.length);
+const sK=new Float32Array(sP.length);
+{const c=sK,I=[];for(let s=0;s<NS;s++){for(let r=0;r<RING;r++)for(let z=0;z<ZIJ;z++){const v=s*RING*ZIJ+r*ZIJ+z;if(r<RING-1){const w=s*RING*ZIJ+r*ZIJ+(z+1)%ZIJ;I.push(v,w,v+ZIJ,w,w+ZIJ,v+ZIJ)}}}
+ gS.setIndex(I);gS.setAttribute('position',new T.BufferAttribute(sP,3));gS.setAttribute('normal',new T.BufferAttribute(sN,3));gS.setAttribute('color',new T.BufferAttribute(c,3))}
+const mS=new T.Mesh(gS,new T.MeshStandardMaterial({vertexColors:true,roughness:.4,emissive:'#6a3206',emissiveIntensity:.18}));mS.frustumCulled=false;mS.castShadow=mS.receiveShadow=true;sc.add(mS);
+function verfSlierten(){for(let s=0;s<NS;s++){const k=tmpK.set(S.dradenK[s%S.dradenK.length]);for(let r=0;r<RING;r++){const t=.88+.22*hs(s,r>>2,3);for(let z=0;z<ZIJ;z++){const v=(s*RING*ZIJ+r*ZIJ+z)*3;sK[v]=k.r*t;sK[v+1]=k.g*t;sK[v+2]=k.b*t}}}gS.attributes.color.needsUpdate=true;
+  mS.material.roughness=S.stroop?.26:.4;mS.visible=S.draden>0}
+const binnen=(x,y,z)=>{const d=basisSd(x,y,z);return d<-DIK-.055&&d>-DIK-(S.schil||9)},basisSd=(x,y,z)=>lees(basis,x,y,z);
+function legSlierten(){for(let s=0;s<NS;s++){let x,y,z,t=0;weg[s]=s<S.draden?0:1;if(weg[s]){vast.fill(0,s*PS,s*PS+PS);sP.fill(0,s*RING*ZIJ*3,(s+1)*RING*ZIJ*3);continue}do{x=rnd(OX,-OX);y=rnd(OY,-OY);z=rnd(OZ,-OZ)}while(!binnen(x,y,z)&&t++<900);
+  let h=rnd(6.283),kr=rnd(-.5,.5),vy=rnd(-.3,.3);
+  for(let p=0;p<PS;p++){const i=(s*PS+p)*3;rust[i]=x;rust[i+1]=y;rust[i+2]=z;vast[s*PS+p]=1;
+    kr=clamp(kr+rnd(-.35,.35),-.75,.75);h+=kr;vy=clamp(vy+rnd(-.3,.3),-.6,.6);let ok=0;
+    for(let q=0;q<14&&!ok;q++){const n=Math.hypot(1,vy),X=x+Math.cos(h)*SEG/n,Y=y+vy*SEG/n,Z=z+Math.sin(h)*SEG/n;if(binnen(X,Y,Z)){x=X;y=Y;z=Z;ok=1}else{vy*=-.6;h+=q%2?.5*q:-.5*q}}
+    if(!ok){const n=Math.hypot(x,y,z)||1;x-=x/n*SEG;y-=y/n*SEG;z-=z/n*SEG}}}}
+
+/* ---------- stand van zaken ---------- */
+let k0,v0,tikken,klaar,klaarT,draai=.6,draaiV=0,kantel=0,wiebel=0,kaal=false,kom=0;
+const tel=v=>{let n=0;for(let i=0;i<NN;i++)if(v[i]<0)n++;return n};
+const inv=new T.Matrix4;
+function zetStand(){const w=wiebel*.5;snack.rotation.set(0,0,0);snack.quaternion.setFromEuler(new T.Euler(.30+kantel,draai,0,'XYZ')).multiply(new T.Quaternion().setFromEuler(new T.Euler(0,0,S.stand+Math.sin(draai*2)*.05)));
+  snack.position.set(Math.sin(wiebel*31)*w*.10,Math.sin(draai*1.7)*.05+kom*kom*kom*4.2,0);snack.scale.setScalar(1-w*.09);snack.updateMatrixWorld(true);inv.copy(snack.matrixWorld).invert()}
+function nieuw(){[K0,K1,K2].forEach((k,i)=>k.set(S.korst[i]));KD.set(S.deeg);DIKTE=S.dikte;SEG=S.seg||.15;mK.material=VEL[S.huid];mV.material=BINNEN[S.vulling];vulVeld();verfSlierten();k0=tel(korstV);v0=tel(vulV);tikken=0;klaar=false;kom=1;tik.hp=1;klaarT=0;kaal=false;legSlierten();huid(korstV,gK,kKorst);huid(vulV,gV,kVul);mV.visible=mK.visible=true;
+  meelP=[];meel.count=S.meel;for(let i=0;i<S.meel;i++){let x,y,z,t=0;do{x=rnd(OX,-OX);y=rnd(OY,-OY);z=rnd(OZ,-OZ)}while(Math.abs(lees(basis,x,y,z))>.07&&t++<400);
+    for(let q=0;q<4;q++){const e=.03,d=sd(x,y,z),a=sd(x+e,y,z)-d,b=sd(x,y+e,z)-d,c=sd(x,y,z+e)-d,n=Math.hypot(a,b,c)||1;x-=a/n*d;y-=b/n*d;z-=c/n*d}
+    const g=rnd(),s=(g<.72?rnd(.014,.027):g<.96?rnd(.028,.046):rnd(.05,.07))*S.korrel;D.position.set(x,y,z);D.rotation.set(rnd(6),rnd(6),rnd(6));D.scale.set(s*rnd(.9,1.9),s*rnd(.5,.9),s*rnd(.8,1.2));D.updateMatrix();meel.setMatrixAt(i,D.matrix);
+    korstKleur(x,y,z);tmpK.lerp(rnd()<.12?K0:rnd()<.55?K2:K1,rnd(.1,.7)).multiplyScalar(rnd(.7,1.35));meel.setColorAt(i,tmpK);meelP.push({x,y,z,s,k:tmpK.getHex()})}
+  groenP=[];groen.count=S.groenN;for(let i=0;i<S.groenN;i++){let x,y,z,t=0;do{x=rnd(OX,-OX);y=rnd(OY,-OY);z=rnd(OZ,-OZ)}while(!(basisSd(x,y,z)<-DIK-.03&&basisSd(x,y,z)>-DIK-(S.schil||.17))&&t++<900);const s=rnd(.055,.095)*(S.vulling==='vlees'?.6:S.vulling==='bami'?1:.72);D.position.set(x,y,z);D.rotation.set(rnd(6),rnd(6),rnd(6));D.scale.setScalar(s);D.updateMatrix();groen.setMatrixAt(i,D.matrix);tmpK.set(S.groente[i%S.groente.length]);groen.setColorAt(i,tmpK);groenP.push({x,y,z,s,k:tmpK.getHex()})}
+  for(const[m,l,n]of[[los,losP,NL],[brok,brokP,NB]]){l.length=0;for(let i=0;i<n;i++)m.setMatrixAt(i,NUL);m.instanceMatrix.needsUpdate=true}losN=brokN=0;
+  for(const m of[meel,groen]){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
+  zetStand();for(let i=0;i<NS*PS;i++){V.fromArray(rust,i*3).applyMatrix4(snack.matrixWorld).toArray(pos,i*3)}oud.set(pos);
+  $('einde').className='';$('kop').innerHTML=''}
+
+function schiet(m,l,wijzer,n,x,y,z,s,k,v,plat){const i=wijzer%n;l[i]={x,y,z,s,vx:v[0],vy:v[1],vz:v[2],a:rnd(6),b:rnd(6),c:rnd(6),wa:rnd(-9,9),wb:rnd(-9,9),rust:0,plat};m.setColorAt(i,tmpK.setHex(k));m.instanceColor.needsUpdate=true}
+/* een hap: haalt korst weg en, dieper, de vulling */
+const mid=new T.Vector3,uit=new T.Vector3;
+function hap(l,rk,rv,diep){// l = plek op de snack
+  const e=.08,b0=lees(basis,l.x,l.y,l.z);let nx=lees(basis,l.x+e,l.y,l.z)-b0,ny=lees(basis,l.x,l.y+e,l.z)-b0,nz=lees(basis,l.x,l.y,l.z+e)-b0;if(Math.hypot(nx,ny,nz)<.01){nx=l.x;ny=l.y+.01;nz=l.z}const nl=Math.hypot(nx,ny,nz)||1,vx=l.x-nx/nl*diep,vy=l.y-ny/nl*diep,vz=l.z-nz/nl*diep;
+  const R=rk+.25*S.grof,van=(q,o,m)=>[Math.max(0,Math.floor((q-R-o)/C)),Math.min(m-1,Math.ceil((q+R-o)/C))],[x0,x1]=van(l.x,OX,NX),[y0,y1]=van(l.y,OY,NY),[z0,z1]=van(l.z,OZ,NZ);
+  for(let k=z0;k<=z1;k++)for(let j=y0;j<=y1;j++)for(let n=x0,i=x0+NX*(j+NY*k);n<=x1;n++,i++){if(korstV[i]>.3&&vulV[i]>.3)continue;const x=OX+n*C,y=OY+j*C,z=OZ+k*C,r=hapR[i];
+    const a=rk-Math.hypot(x-l.x,y-l.y,z-l.z)+r;if(a>korstV[i])korstV[i]=a;const b=rv-Math.hypot(x-vx,y-vy,z-vz)+r*.6;if(b>vulV[i])vulV[i]=b}
+  mid.copy(l).applyMatrix4(snack.matrixWorld);uit.set(nx/nl,ny/nl,nz/nl).transformDirection(snack.matrixWorld);
+  let g=0;for(let i=0;i<meelP.length;i++){const p=meelP[i];if(!p||lees(korstV,p.x,p.y,p.z)<.028)continue;meelP[i]=0;meel.setMatrixAt(i,NUL);if(p.s>.026||g++%4===0){V.set(p.x,p.y,p.z).applyMatrix4(snack.matrixWorld);schiet(los,losP,losN++,NL,V.x,V.y,V.z,Math.max(.024,p.s*1.2),p.k,[uit.x*rnd(.6,2.6)+rnd(-1,1),uit.y*rnd(.5,2)+rnd(.6,2.6),uit.z*rnd(.6,2.6)+rnd(-1,1)])}}
+  meel.instanceMatrix.needsUpdate=true;
+  for(let i=0;i<groenP.length;i++){const p=groenP[i];if(!p||lees(vulV,p.x,p.y,p.z)<.0&&Math.hypot(p.x-vx,p.y-vy,p.z-vz)>rv+.06)continue;groenP[i]=0;groen.setMatrixAt(i,NUL);V.set(p.x,p.y,p.z).applyMatrix4(snack.matrixWorld);schiet(los,losP,losN++,NL,V.x,V.y,V.z,p.s*.7,p.k,[uit.x*1.5+rnd(-.6,.6),rnd(.4,1.8),uit.z*1.5+rnd(-.6,.6)])}
+  groen.instanceMatrix.needsUpdate=true;
+  // slierten: alles in de hap komt los, en een paar in de buurt worden mee naar buiten getrokken
+  let trek=0;for(let s=0;s<NS;s++){let dicht=9,b=0,v=0;for(let p=0;p<PS;p++){const i=s*PS+p,d=Math.hypot(rust[i*3]-vx,rust[i*3+1]-vy,rust[i*3+2]-vz);if(!vast[i])continue;v++;if(d<dicht){dicht=d;b=p}if(d<rv+.03){vast[i]=0;v--}}
+    if(v&&dicht<rv+.22&&trek<8&&rnd()<.75){trek++;const kant=b<PS/2;for(let p=0;p<PS;p++)if(kant?p<=b+2:p>=b-2)vast[s*PS+p]=0}
+    if(dicht<rv+.3)for(let p=0;p<PS;p++){const i=(s*PS+p)*3;if(vast[s*PS+p])continue;const f=rnd(.008,.03);oud[i]-=uit.x*f;oud[i+1]-=uit.y*f+.006;oud[i+2]-=uit.z*f}}
+  ruimOp()}
+const ruimOp=()=>{for(let s=0;s<NS;s++){let v=0;for(let p=0;p<PS;p++)v+=vast[s*PS+p];if(v&&v<4)vast.fill(0,s*PS,s*PS+PS)}};
+function brokken(l,n,groot,kleurV){V.copy(l).applyMatrix4(snack.matrixWorld);const h=S.vulling==='vlees';for(let i=0;i<n;i++){const j=S.grof*.4,x=l.x*.8+rnd(-j,j),y=l.y*.8+rnd(-j,j),z=l.z*.8+rnd(-j,j);let k;
+  if(kleurV||i%3===2||h&&i%2)k=S.vul(x,y,z,rnd()).getHex();else{korstKleur(l.x+i*.2,l.y,l.z);k=tmpK.lerp(KD,i%3===1?.25:0).getHex()}
+  schiet(brok,brokP,brokN++,NB,V.x+rnd(-.25,.25)*S.grof,V.y+rnd(-.2,.2)*S.grof,V.z+rnd(-.25,.25)*S.grof,rnd(.07,.19)*groot*(h?.86:.6+.4*S.grof),k,[uit.x*rnd(.8,2.2)+rnd(-.7,.7),uit.y+rnd(.8,2.4),uit.z*rnd(.8,2.2)+rnd(-.7,.7)],1)}}
+
+const merk=new Uint8Array(MAX),stapel=new Int32Array(MAX);
+function eilandjes(){merk.fill(0);const O=[1,-1,NX,-NX,NX*NY,-NX*NY],E=[];for(let a=0;a<NN;a++){if(merk[a]||korstV[a]>=0&&vulV[a]>=0)continue;let n=1,q=0;const L=[a];stapel[0]=a;merk[a]=1;while(q<n){const i=stapel[q++];for(const o of O){const b=i+o;if(b>=0&&b<NN&&!merk[b]&&(korstV[b]<0||vulV[b]<0)){merk[b]=1;stapel[n++]=b;L.push(b)}}}E.push(L)}
+  if(E.length<2)return;E.sort((a,b)=>b.length-a.length);for(const L of E.slice(1)){if(L.length>(k0+v0)*.09)continue;const b=L[L.length>>1],x=OX+b%NX*C,y=OY+(b/NX|0)%NY*C,z=OZ+(b/(NX*NY)|0)*C;if(L.length>25)brokken(new T.Vector3(x,y,z),Math.min(5,1+L.length/160|0),1);for(const i of L){for(const o of[0,...O]){const j=i+o;if(j<0||j>=NN)continue;if(korstV[j]<.3)korstV[j]=.3;if(vulV[j]<.3)vulV[j]=.3}}}
+  for(let i=0;i<meelP.length;i++){const p=meelP[i];if(p&&lees(korstV,p.x,p.y,p.z)>.028){meelP[i]=0;meel.setMatrixAt(i,NUL);if(i%2){V.set(p.x,p.y,p.z).applyMatrix4(snack.matrixWorld);schiet(los,losP,losN++,NL,V.x,V.y,V.z,p.s,p.k,[rnd(-.6,.6),rnd(0,1),rnd(-.6,.6)])}}}
+  for(let s=0;s<NS;s++)for(let p=0;p<PS;p++){const i=s*PS+p;if(vast[i]&&lees(vulV,rust[i*3],rust[i*3+1],rust[i*3+2])>.2)vast[i]=0}ruimOp()}
+function tik(l){if(klaar)return;const T1=performance.now();tikken++;
+  hap(l,...(kaal?S.kaalhap:S.hap));brokken(l,S.vulling==='vlees'?9:kaal?S.draden>60?2:6:6,1,kaal);eilandjes();wiebel=.6;
+  let k=tel(korstV)/k0,v=tel(vulV)/v0;
+  if(!kaal&&k<.20){// laatste flinters korst vallen er vanzelf af: nu is het alleen nog bami
+    for(let i=0,n=0;i<meelP.length;i++){const p=meelP[i];if(!p)continue;if(n++%2===0){V.set(p.x,p.y,p.z).applyMatrix4(snack.matrixWorld);schiet(los,losP,losN++,NL,V.x,V.y,V.z,p.s,p.k,[rnd(-1.5,1.5),rnd(0,2),rnd(-1.5,1.5)])}if(n<14)brokken(V.set(p.x,p.y,p.z).clone(),1,.9);meel.setMatrixAt(i,NUL);meelP[i]=0}
+    meel.instanceMatrix.needsUpdate=true;korstV.fill(1);kaal=true;k=0}
+  if(kaal&&v<.13){const over=[];for(let i=0;i<NN;i++)if(vulV[i]<0)over.push(i);for(let i=0;i<Math.min(24,over.length);i++){const b=over[over.length*rnd()|0];brokken(new T.Vector3(OX+b%NX*C,OY+(b/NX|0)%NY*C,OZ+(b/(NX*NY)|0)*C),1,1,true)}
+    groenP.forEach((p,i)=>{if(p){V.set(p.x,p.y,p.z).applyMatrix4(snack.matrixWorld);schiet(los,losP,losN++,NL,V.x,V.y,V.z,p.s*.7,p.k,[rnd(-.8,.8),rnd(0,1.4),rnd(-.8,.8)]);groen.setMatrixAt(i,NUL);groenP[i]=0}});groen.instanceMatrix.needsUpdate=true;
+    vulV.fill(1);vast.fill(0);v=0;klaar=true}
+  if(kaal)mK.visible=false;else huid(korstV,gK,kKorst);if(klaar)mV.visible=false;else huid(vulV,gV,kVul);
+  tik.hp=klaar?0:.62*k+.38*(v-.13)/.87;
+  try{navigator.vibrate?.(klaar?[30,40,90]:14)}catch{}
+  if(klaar)klaarT=0;tik.ms=performance.now()-T1}
+
+/* ---------- bediening ---------- */
+const ray=new T.Raycaster,muis=new T.Vector2;
+function mik(e){muis.set(e.clientX/innerWidth*2-1,1-e.clientY/innerHeight*2);ray.setFromCamera(muis,cam);const o=ray.ray.origin.clone().applyMatrix4(inv),d=ray.ray.direction.clone().transformDirection(inv),p=new T.Vector3;
+  for(let t=o.length()-2.6,e=o.length()+2.6;t<e;t+=.03){p.copy(o).addScaledVector(d,t);if(Math.abs(p.x)>-OX||Math.abs(p.y)>-OY||Math.abs(p.z)>-OZ)continue;if(Math.min(lees(korstV,p.x,p.y,p.z),lees(vulV,p.x,p.y,p.z))<0)return p}
+  let b=.42,r=null;for(let i=0;i<S.draden*PS;i+=2)if(vast[i]){V.fromArray(rust,i*3).sub(o);const t=V.dot(d),q=Math.sqrt(Math.max(0,V.lengthSq()-t*t));if(q<b){b=q;r=i}}
+  return r===null?null:new T.Vector3().fromArray(rust,r*3)}
+const el=$('spel'),vingers=new Map;let grijp=0;
+const verder=()=>{kies();nieuw()};
+function druk(e){if(klaar){if(klaarT>2.6)verder();return}if(kom>.35)return;zetStand();const l=mik(e);if(l)tik(l)}
+el.addEventListener('pointerdown',e=>{vingers.set(e.pointerId,{x:e.clientX,y:e.clientY,s:0});try{el.setPointerCapture(e.pointerId)}catch{}});
+el.addEventListener('pointermove',e=>{const g=vingers.get(e.pointerId);if(!g)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;g.s+=Math.abs(dx)+Math.abs(dy);g.x=e.clientX;g.y=e.clientY;if(g.s>14){grijp=1;draai+=dx*.009;draaiV=dx*.5;kantel=clamp(kantel+dy*.006,-.9,.9)}});
+el.addEventListener('pointerup',e=>{const g=vingers.get(e.pointerId);vingers.delete(e.pointerId);if(!vingers.size)grijp=0;if(g&&g.s<=14)druk(e)});
+el.addEventListener('pointercancel',e=>{vingers.delete(e.pointerId);grijp=0});
+el.addEventListener('keydown',e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();if(klaar)return druk(e);zetStand();for(let q=0;q<60;q++){const p={clientX:innerWidth*(.5+rnd(-.2,.2)),clientY:innerHeight*(.46+rnd(-.2,.2))};if(mik(p)){druk(p);break}}}if(e.key==='ArrowLeft')draaiV=-3;if(e.key==='ArrowRight')draaiV=3});
+
+/* ---------- beweging: vaste natuurkunde op 60 per seconde ---------- */
+const veld=(x,y,z)=>Math.min(lees(korstV,x,y,z),lees(vulV,x,y,z)),H=1/60,G=-9.5*H*H;
+function stap(dt,n){const T0=performance.now();draai+=((stil?0:.55)+draaiV)*dt;draaiV*=Math.exp(-dt*3.2);if(!grijp)kantel*=Math.exp(-dt*.5);wiebel=Math.max(0,wiebel-dt*2.6);kom=Math.max(0,kom-dt*1.9);zetStand();
+  for(let i=0;i<NS*PS;i++)if(vast[i]){V.fromArray(rust,i*3).applyMatrix4(snack.matrixWorld);V.toArray(pos,i*3);V.toArray(oud,i*3)}
+  for(let s=0;s<NS;s++){if(weg[s])continue;const a=s*PS;let vrij=0;for(let p=0;p<PS;p++)if(!vast[a+p])vrij++;if(!vrij)continue;
+    for(let q=0;q<n;q++){for(let p=0;p<PS;p++){const j=a+p;if(vast[j])continue;const i=j*3,x=pos[i],y=pos[i+1],z=pos[i+2],w=S.stroop?.955:.988;pos[i]+=clamp((x-oud[i])*w,-.12,.12);pos[i+1]+=clamp((y-oud[i+1])*w,-.2,.12)+(S.stroop&&vrij<PS?G*.4:G);pos[i+2]+=clamp((z-oud[i+2])*w,-.12,.12);oud[i]=x;oud[i+1]=y;oud[i+2]=z}
+    for(let it=0;it<4;it++){for(let p=0;p<PS-1;p++){const i=(a+p)*3,j=i+3,A=vast[a+p],B=vast[a+p+1];if(A&&B)continue;let dx=pos[j]-pos[i],dy=pos[j+1]-pos[i+1],dz=pos[j+2]-pos[i+2];const l=Math.hypot(dx,dy,dz)||1e-5,f=(l-SEG)/l*(A||B?1:.5);dx*=f;dy*=f;dz*=f;if(!A){pos[i]+=dx;pos[i+1]+=dy;pos[i+2]+=dz}if(!B){pos[j]-=dx;pos[j+1]-=dy;pos[j+2]-=dz}}}
+    for(let p=0;p<PS-2;p++){const i=(a+p)*3,j=i+6,A=vast[a+p],B=vast[a+p+2];if(A&&B)continue;let dx=pos[j]-pos[i],dy=pos[j+1]-pos[i+1],dz=pos[j+2]-pos[i+2];const l=Math.hypot(dx,dy,dz)||1e-5,m=SEG*1.72;if(l>m)continue;const f=(l-m)/l*.2;if(!A){pos[i]+=dx*f;pos[i+1]+=dy*f;pos[i+2]+=dz*f}if(!B){pos[j]-=dx*f;pos[j+1]-=dy*f;pos[j+2]-=dz*f}}}
+    let hoog=-99;for(let p=0;p<PS;p++){const j=a+p,i=j*3;if(pos[i+1]>hoog)hoog=pos[i+1];if(vast[j]||klaar||pos[i+1]<-1.6)continue;V.fromArray(pos,i).applyMatrix4(inv);if(Math.abs(V.x)<-OX-.06&&Math.abs(V.y)<-OY-.06&&Math.abs(V.z)<-OZ-.06){const d=veld(V.x,V.y,V.z)-DIKTE;if(d<0){const e=.06,A=veld(V.x+e,V.y,V.z)-d-DIKTE,B=veld(V.x,V.y+e,V.z)-d-DIKTE,Q=veld(V.x,V.y,V.z+e)-d-DIKTE,l=Math.hypot(A,B,Q)||1,m=Math.min(-d,.03);V.set(A/l,B/l,Q/l).transformDirection(snack.matrixWorld);pos[i]+=V.x*m;pos[i+1]+=V.y*m;pos[i+2]+=V.z*m}}}
+    if(hoog<-9)weg[s]=1}
+  for(const[m,l]of[[los,losP],[brok,brokP]]){let v=0;for(let i=0;i<l.length;i++){const p=l[i];if(!p||p.rust)continue;v=1;p.vy-=9.5*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.z+=p.vz*dt;p.a+=p.wa*dt;p.b+=p.wb*dt;if(p.y<-9){p.rust=1;p.s=0}
+    D.position.set(p.x,p.y,p.z);D.rotation.set(p.a,p.b,p.c);D.scale.setScalar(p.s);D.updateMatrix();m.setMatrixAt(i,D.matrix)}if(v)m.instanceMatrix.needsUpdate=true}
+  buizen();stap.ms=performance.now()-T0;
+  if(klaar){klaarT+=dt;if(klaarT>1.5&&!$('einde').className){$('kop').innerHTML='<span>Fried food</span> <span>consumed</span>';$('einde').className='aan'}if(klaarT>6.2)$('einde').className='aan uit';if(klaarT>7.5)verder()}}
+const cs=[...Array(ZIJ)].map((_,z)=>[Math.cos(z/ZIJ*6.2832),Math.sin(z/ZIJ*6.2832)]);
+function buizen(){for(let s=0;s<NS;s++){if(weg[s])continue;const a=s*PS;let ux=.3,uy=1,uz=.2;for(let r=0;r<RING;r++){const rr=r===0?.5:r===RING-1?RING-1.5:r,p=Math.min(rr/TUS|0,PS-2),t=rr/TUS-p,i1=(a+p)*3,i0=p?i1-3:i1,i2=i1+3,i3=p<PS-2?i2+3:i2;const t2=t*t,t3=t2*t,c0=-.5*t3+t2-.5*t,c1=1.5*t3-2.5*t2+1,c2=-1.5*t3+2*t2+.5*t,c3=.5*t3-.5*t2,d0=-1.5*t2+2*t-.5,d1=4.5*t2-5*t,d2=-4.5*t2+4*t+.5,d3=1.5*t2-t;
+    const x=pos[i0]*c0+pos[i1]*c1+pos[i2]*c2+pos[i3]*c3,y=pos[i0+1]*c0+pos[i1+1]*c1+pos[i2+1]*c2+pos[i3+1]*c3,z=pos[i0+2]*c0+pos[i1+2]*c1+pos[i2+2]*c2+pos[i3+2]*c3;let tx=pos[i0]*d0+pos[i1]*d1+pos[i2]*d2+pos[i3]*d3,ty=pos[i0+1]*d0+pos[i1+1]*d1+pos[i2+1]*d2+pos[i3+1]*d3,tz=pos[i0+2]*d0+pos[i1+2]*d1+pos[i2+2]*d2+pos[i3+2]*d3;let l=Math.hypot(tx,ty,tz)||1;tx/=l;ty/=l;tz/=l;
+    let d=ux*tx+uy*ty+uz*tz;ux-=d*tx;uy-=d*ty;uz-=d*tz;l=Math.hypot(ux,uy,uz);if(l<.05){ux=ty;uy=-tx;uz=.01;l=Math.hypot(ux,uy,uz)||1}ux/=l;uy/=l;uz/=l;const bx=ty*uz-tz*uy,by=tz*ux-tx*uz,bz=tx*uy-ty*ux,e=r===0||r===RING-1?.03:r===1||r===RING-2?.8:1,w=DIKTE*e*(S.stroop?.5+.62*Math.abs(r/(RING-1)*2-1)**2:.9+.22*hs(s,r>>1,9));
+    for(let k=0;k<ZIJ;k++){const[c,q]=cs[k],v=(s*RING*ZIJ+r*ZIJ+k)*3,nx=ux*c+bx*q,ny=uy*c+by*q,nz=uz*c+bz*q;sP[v]=x+nx*w;sP[v+1]=y+ny*w;sP[v+2]=z+nz*w;sN[v]=nx;sN[v+1]=ny;sN[v+2]=nz}}}
+  gS.attributes.position.needsUpdate=gS.attributes.normal.needsUpdate=true}
+
+/* ---------- beeld ---------- */
+let scherp=Math.min(devicePixelRatio||1,2);
+function maat(){const w=innerWidth,h=innerHeight,t=2*Math.tan(12*Math.PI/180);gl.setPixelRatio(scherp);gl.setSize(w,h,false);cam.aspect=w/h;const nodig=Math.max(4.5/t,3.6/(t*cam.aspect));cam.position.set(0,.46,.888).multiplyScalar(nodig);cam.lookAt(0,0,0);cam.updateProjectionMatrix()}
+addEventListener('resize',()=>{maat();gl.render(sc,cam)});
+nieuw();maat();for(const[m,l]of[[mK,VEL],[mV,BINNEN]]){const h=m.material;for(const k in l){m.material=l[k];gl.compile(sc,cam)}m.material=h}stap(1/60,1);
+let vorig=0,traag=0,geteld=0;
+function lus(t){requestAnimationFrame(lus);const d=t-vorig;if(d<12)return;vorig=t;if(d<200){traag+=d;if(++geteld===50){if(traag/50>22&&scherp>1){scherp=Math.max(1,scherp-.35);maat()}traag=geteld=0}}
+  stap(Math.min(d/1000,.05),clamp(Math.round(d/16.7),1,3));gl.render(sc,cam)}
+requestAnimationFrame(lus);</script></body></html>
