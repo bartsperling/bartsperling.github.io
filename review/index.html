@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self'; media-src https://review.bamischijf-review.workers.dev; font-src 'self'; style-src 'self'; script-src 'self'; connect-src https://review.bamischijf-review.workers.dev; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#111111">
+<meta name="api" content="https://review.bamischijf-review.workers.dev">
+<title>Review | Bart Sperling</title>
+<meta name="description" content="Bekijk de video en laat je feedback achter.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="preload" href="outfit.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="review.css?v=098f8e11">
+<script src="review.js?v=098f8e11" defer></script>
+</head>
+<body class="wait">
+<header class="top"><a class="mark" href="/"><img src="logo.svg" alt="" width="28" height="28">Bart Sperling</a><h1 id="title"></h1></header>
+<p id="gone" role="alert" hidden></p>
+<main id="all">
+  <section class="film" aria-label="Video">
+    <div id="stage">
+      <video id="video" playsinline preload="metadata"></video>
+      <svg id="art" aria-hidden="true"></svg>
+      <button id="big" aria-label="Afspelen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></button>
+      <p id="broken" hidden>Deze video speelt niet af in je browser. Probeer het in Chrome of Safari.</p>
+    </div>
+    <div id="line" role="slider" tabindex="0" aria-label="Plek in de video" aria-valuemin="0">
+      <div class="rail"><i id="past"></i></div><div id="marks"></div><div id="range" hidden></div>
+      <div id="grabin" class="grab" role="slider" tabindex="0" aria-label="In-punt" hidden></div><div id="grabout" class="grab" role="slider" tabindex="0" aria-label="Uit-punt" hidden></div>
+    </div>
+    <div class="keys">
+      <button id="play" aria-label="Afspelen"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="a" d="M8 5v14l11-7z"/><path class="b" d="M7.500 5.500h3v13h-3zM13.500 5.500h3v13h-3z"/></svg></button>
+      <span id="clock">0:00</span><span id="total"></span>
+      <button id="sound" aria-label="Geluid uit"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4.500 9.500H8l4-3.500v12l-4-3.500H4.500z"/><path class="a" d="M15.500 9.500a4 4 0 0 1 0 5M18 7a8 8 0 0 1 0 10"/><path class="b" d="m16 10 4.500 4.500M20.500 10 16 14.500"/></svg></button>
+      <button id="full" aria-label="Volledig scherm"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.500V5h4.500M19 9.500V5h-4.500M5 14.500V19h4.500M19 14.500V19h-4.500"/></svg></button>
+    </div>
+  </section>
+  <section class="side" aria-label="Feedback">
+    <div class="head"><h2>Feedback</h2><span id="count"></span><button id="copy" class="pill" hidden>Kopiëren</button></div>
+    <ol id="notes"></ol>
+    <form id="write">
+      <span id="says" class="fl" role="status"></span>
+      <div class="tools">
+        <div class="set" id="cut"><button type="button" class="pill" id="in" title="Begin van een stuk (I)">In</button><button type="button" class="pill" id="out" title="Eind van een stuk (O)">Uit</button><button type="button" class="pill x" id="nopart" aria-label="Selectie weghalen" title="Selectie weghalen" hidden><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg></button></div>
+        <div class="set" id="drawing" hidden><button type="button" class="pill" id="ready">Klaar</button><button type="button" class="pill" id="undo" aria-label="Laatste lijn weghalen" title="Laatste lijn weghalen (Ctrl+Z)"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.500 5.500 5 9l3.500 3.500M5 9h9a5 5 0 0 1 0 10h-4"/></svg></button></div>
+        <span class="gap"></span>
+        <button type="button" class="pill" id="arrow" aria-pressed="false" title="Pijl zetten"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 18 18 6M9.500 6H18v8.500"/></svg><span>Pijl</span></button><button type="button" class="pill" id="pen" aria-pressed="false" title="Tekenen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="m5 19 1-4L16 5l3 3L9 18z"/></svg><span>Tekenen</span></button>
+      </div>
+      <input id="name" maxlength="60" placeholder="Je naam" aria-label="Je naam" autocomplete="name" hidden>
+      <div class="box"><span id="at">0:00</span><textarea id="text" rows="1" maxlength="4000" placeholder="Wat wil je hier anders?" aria-label="Je feedback op dit moment in de video"></textarea><button id="post" aria-label="Plaatsen" title="Plaatsen"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5.500M6 11l6-6 6 6"/></svg></button></div>
+    </form>
+  </section>
+</main>
+</body>
+</html>
