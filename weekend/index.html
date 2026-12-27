@@ -12,8 +12,8 @@
 <meta property="og:image" content="https://bartsperling.com/media/poster/knocked-loose-patronaat.jpg">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="/assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
-<script defer src="reel.js"></script>
+<link rel="stylesheet" href="style.css?v=2">
+<script defer src="reel.js?v=2"></script>
 </head>
 <body>
 <div class="wrap">
@@ -41,7 +41,7 @@
 <img id="back" src="gitaar.jpg" width="720" height="720" alt="">
 <div class="shade"></div>
 <div class="filmhead"><span class="fest" id="fest">VOLUIT</span><span class="mono" id="code">Live &nbsp; / &nbsp; 01</span></div>
-<div id="strap" aria-live="polite" aria-atomic="true"><span>Gitaarles</span><span>op rij één.</span></div>
+<div id="strap" aria-live="polite" aria-atomic="true"><span>Gitaarles</span><span>op rij 1.</span></div>
 <button type="button" class="hit" id="toggle" aria-label="Speel teaser af">
 <span class="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="symbol" fill="currentColor" d="M5 2L18 10 5 18Z"/></svg></span>
 <span class="track"><span id="bar"></span></span>
@@ -49,7 +49,7 @@
 </div>
 <div class="output">
 <label><span class="mono">Festivalnaam</span><input id="name" name="festival" maxlength="18" value="VOLUIT" autocomplete="off" spellcheck="false" aria-label="Wijzig de festivalnaam op je poster"></label>
-<button id="save" type="button">Poster <span>↓</span></button>
+<button id="save" type="button">Maak poster <span>↗</span></button>
 </div>
 <div id="notice" role="status"></div>
 <noscript><p>Bekijk de stille teasers voor <a href="gitaar.mp4">de gitarist</a>, <a href="pit.mp4">de stagediver</a> en <a href="samen.mp4">de vriendengroep</a>.</p></noscript>
@@ -64,7 +64,7 @@
 <h2>Hetzelfde podium.<br>Een andere reden<br>om te gaan.</h2>
 <div class="story">
 <p>Bij jullie campagne <a href="https://www.weekendcreativeagency.com/werk/this-is-the-future-calling">This is the Future Calling ↗</a> bleef ik hangen bij één getal. Bijna vierhonderd boodschappen. Hoe zorg je dat elke versie voelt alsof hij voor één persoon gemaakt is?</p>
-<p>Mijn proef begint bij het eerste shot. Wie zelf gitaar speelt, kijkt naar de handen. Een stagediver wil weten of de zaal hem opvangt. Een vriendengroep zoekt zichzelf in het publiek.</p>
+<p>Voor deze proef bedacht ik Voluit, een fictief festival. De keuze begint bij het eerste shot. Wie zelf gitaar speelt, kijkt naar de handen. Een stagediver wil weten of de zaal hem opvangt. Een vriendengroep zoekt zichzelf in het publiek.</p>
 <p>Ik heb de drie montages vooraf gemaakt. Met hulp van AI bouwde ik de interface eromheen. Je kunt de festivalnaam aanpassen en van elk stilgezet beeld een poster maken. Dat gebeurt helemaal in je browser.</p>
 <p><strong>Mijn volgende test bij Weekend?</strong> Laat bezoekers zonder labels de teaser kiezen die ze zouden doorsturen. Vraag ze bij welk shot ze dat besloten. Met die antwoorden maak ik de volgende montage.</p>
 </div></div></div>
@@ -84,8 +84,8 @@
 <div class="split">
 <figure><img alt="Bart met zijn camera" src="/media/portrait.jpg" loading="lazy"></figure>
 <div class="story"><h2>Ik bouw wat ik<br>op de set mis.</h2>
-<p>Bij Bright maakte ik als cameraman en editor video’s over technologie. Bij Guyiday werk ik aan campagnes en aftermovies. Na een draaidag met een band zit ik vaak zelf achter de montage. Dan kom ik vanzelf mijn eigen keuzes tegen.</p>
-<p>Zo begon ik aan een opnamestudio voor mijn Canon C70. Als ik iets op mijn scherm uitleg, verraadt mijn blik vaak al wanneer de kijker mee moet kijken. Ik test of software op dat moment kan schakelen van camera naar scherm. De editor houdt het laatste woord.</p>
+<p>Bij Bright maakte ik als cameraman en editor video’s over technologie. Bij Guyiday werk ik aan campagnes en aftermovies. Na een draaidag met een band monteer ik vaak zelf de clip. Dan merk ik precies welk shot ik nog had willen draaien.</p>
+<p>Ook als ik zelf voor de camera sta, denk ik al aan de montage. Voor mijn Canon C70 bouw ik een opnamestudio. Als ik iets op mijn scherm uitleg, verraadt mijn blik vaak al wanneer de kijker mee moet kijken. Ik test of software op dat moment kan schakelen van camera naar scherm. De editor houdt het laatste woord.</p>
 <p>Ik bedenk hoe het moet werken en gebruik AI om code te schrijven. Het leukste moment is als iemand het probeert en iets doet wat ik niet had voorzien.</p>
 <a class="link" href="/ai/">Speel mijn andere projecten ↗</a>
 </div></div></div></section>
@@ -95,4 +95,10 @@
 <a class="email" href="mailto:alltraitsfilms@gmail.com">alltraitsfilms@gmail.com ↗</a>
 <div class="rail mono"><a href="/">bartsperling.com</a><a href="#headline">Terug naar de demo ↑</a></div>
 </footer>
+<dialog id="poster" aria-labelledby="posterTitle">
+<div class="rail"><span class="mono" id="posterTitle">Je poster &nbsp; / &nbsp; 1080 × 1080</span><button type="button" id="close" aria-label="Sluiten">×</button></div>
+<img id="result" alt="Jouw persoonlijke festivalposter">
+<a id="download" download="Voluit.png">Bewaar als PNG ↓</a>
+<p>Op je telefoon kun je de afbeelding ook ingedrukt houden om hem te bewaren.</p>
+</dialog>
 </body></html>

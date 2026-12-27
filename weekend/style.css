@@ -110,3 +110,11 @@ footer h2{font-size:13vw}footer .rail{margin-top:55px}
 }
 @media(max-width:365px){nav a:first-child{display:none}.pick button{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+dialog{background:var(--ink);color:var(--paper);width:min(92vw,61vh,580px);border:1px solid #494b41;padding:0 18px 17px}
+dialog::backdrop{background:#000c;backdrop-filter:blur(6px)}
+dialog .rail{padding:9px 0;border:none}
+#close{font:30px/1 Arial,sans-serif;width:36px;height:36px}
+#download{display:block;background:var(--lime);padding:13px;font-weight:bold;text-align:center;margin:15px auto 10px;color:var(--ink)}
+dialog p{color:var(--muted);font-size:14px;line-height:1.35}
+@media (max-width:760px){.output button{font-size:14px}dialog{width:min(93vw,70vh)}}

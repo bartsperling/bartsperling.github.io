@@ -4,7 +4,7 @@ const video=byId('film'),still=byId('back'),toggle=byId('toggle'),save=byId('sav
 const buttons=Array.from(document.querySelectorAll('.pick button'));
 const motion=matchMedia('(prefers-reduced-motion: reduce)');
 const cuts={
-  gitaar:{lines:['Gitaarles','op rij één.'],color:'#d2ff43',no:'01'},
+  gitaar:{lines:['Gitaarles','op rij 1.'],color:'#d2ff43',no:'01'},
   pit:{lines:['Vooraan','is plek.'],color:'#ff9973',no:'02'},
   samen:{lines:['Eindelijk','kan iedereen.'],color:'#ffd765',no:'03'}
 };
@@ -16,7 +16,7 @@ input.addEventListener('input',()=>{
 });
 input.addEventListener('focus',()=>input.select());
 function update(){
-  const t=Math.min(6,video.currentTime||0);
+  const t=video.ended?6:Math.min(6,video.currentTime||0);
   byId('clock').textContent='0:0'+Math.floor(t)+' / 0:06';
   byId('bar').style.transform='scaleX('+(t/6)+')';
 }
@@ -38,7 +38,7 @@ function play(){
 }
 video.addEventListener('playing',()=>{still.hidden=true;display(true)});
 video.addEventListener('pause',()=>display(false));
-video.addEventListener('ended',()=>display(false));
+video.addEventListener('ended',()=>{display(false);still.hidden=false});
 video.addEventListener('error',()=>{
   still.hidden=false;
   byId('notice').textContent='De video kon niet laden. Je kunt wel een poster maken.';
@@ -88,10 +88,17 @@ save.addEventListener('click',async()=>{
     ctx.fillRect(53,996,975,3);
     ctx.font='19px Plex, monospace';ctx.fillText('CAMERA   /   BART SPERLING',53,1036);
     ctx.textAlign='right';ctx.fillText('BARTSPERLING.COM',1028,1036);
-    const link=document.createElement('a');
+    const link=byId('download');
     link.href=c.toDataURL('image/png');link.download='Bart-Sperling-'+id+'.png';
-    document.body.appendChild(link);link.click();link.remove();
-    byId('notice').textContent='Poster gemaakt · PNG · 1080 × 1080';
+    byId('result').src=link.href;
+    byId('poster').showModal();
   }catch{byId('notice').textContent='De poster is nog niet klaar. Probeer het opnieuw zodra je beeld hebt.'}
   finally{save.disabled=false}
+});
+
+byId('close').addEventListener('click',()=>byId('poster').close());
+byId('poster').addEventListener('click',e=>{
+  if(e.target!==e.currentTarget)return;
+  const r=e.currentTarget.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)e.currentTarget.close();
 });
