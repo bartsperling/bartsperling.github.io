@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; media-src 'self'; font-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="theme-color" content="#141513">
+<title>Bart Sperling × Weekend | Creative Technologist</title>
+<meta name="description" content="Drie concertteasers, één publiek per keer. Een interactief portfolio voor Weekend van cameraman en maker Bart Sperling.">
+<meta property="og:image" content="https://bartsperling.com/media/poster/knocked-loose-patronaat.jpg">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/assets/fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+<script defer src="reel.js"></script>
+</head>
+<body>
+<div class="wrap">
+<header><a class="brand" href="/" aria-label="Bart Sperling, home"><svg class="mark" viewBox="0 0 42 36" aria-hidden="true"><path fill="currentColor" d="M0 34V2l16 16zM13 34V2l16 16zM26 34V2l16 16z"/></svg>Bart Sperling</a>
+<span class="tag mono">Creative Technologist <em>/</em> AI &amp; Innovation</span>
+<nav><a href="#werk">Mijn werk</a><a href="mailto:alltraitsfilms@gmail.com">Contact <span class="arr">↗</span></a></nav></header>
+<main>
+<section class="hero" aria-labelledby="headline">
+<div class="intro">
+<p class="mono kicker"><span class="dot"></span> Hoi Weekend, ik ben Bart.</p>
+<h1 id="headline">Wie krijg je<br>de zaal in<span>?</span></h1>
+<p class="lead">Ik film concerten en bouw tools met AI. Voor jullie maakte ik drie teasers van mijn livebeelden. Kies je publiek en kijk hoe de montage en de tekst veranderen.</p>
+</div>
+<div class="choices">
+<div class="pick" role="group" aria-label="Kies het publiek van de teaser">
+<button aria-pressed="true" data-key="gitaar" type="button"><span class="mono">01</span>De gitarist <i>↗</i></button>
+<button aria-pressed="false" data-key="pit" type="button"><span class="mono">02</span>De stagediver <i>↗</i></button>
+<button aria-pressed="false" data-key="samen" type="button"><span class="mono">03</span>De vriendengroep <i>↗</i></button>
+</div>
+<a class="more mono" href="#achter">Achter het idee <span>↓</span></a>
+</div>
+<div class="stage">
+<div class="monitor">
+<video id="film" playsinline muted preload="metadata" poster="gitaar.jpg" aria-label="Stille concertteaser voor de gitarist" src="gitaar.mp4"></video>
+<img id="back" src="gitaar.jpg" width="720" height="720" alt="">
+<div class="shade"></div>
+<div class="filmhead"><span class="fest" id="fest">VOLUIT</span><span class="mono" id="code">Live &nbsp; / &nbsp; 01</span></div>
+<div id="strap" aria-live="polite" aria-atomic="true"><span>Gitaarles</span><span>op rij één.</span></div>
+<button type="button" class="hit" id="toggle" aria-label="Speel teaser af">
+<span class="play"><svg viewBox="0 0 20 20" aria-hidden="true"><path id="symbol" fill="currentColor" d="M5 2L18 10 5 18Z"/></svg></span>
+<span class="track"><span id="bar"></span></span>
+<span id="clock" class="mono">0:00 / 0:06</span></button>
+</div>
+<div class="output">
+<label><span class="mono">Festivalnaam</span><input id="name" name="festival" maxlength="18" value="VOLUIT" autocomplete="off" spellcheck="false" aria-label="Wijzig de festivalnaam op je poster"></label>
+<button id="save" type="button">Poster <span>↓</span></button>
+</div>
+<div id="notice" role="status"></div>
+<noscript><p>Bekijk de stille teasers voor <a href="gitaar.mp4">de gitarist</a>, <a href="pit.mp4">de stagediver</a> en <a href="samen.mp4">de vriendengroep</a>.</p></noscript>
+</div>
+</section>
+</main>
+</div>
+<section class="case" id="achter">
+<div class="wrap">
+<div class="rail mono"><span>01 &nbsp; / &nbsp; Het idee</span><span>Voluit &nbsp; · &nbsp; Fictief festival</span></div>
+<div class="split">
+<h2>Hetzelfde podium.<br>Een andere reden<br>om te gaan.</h2>
+<div class="story">
+<p>Bij jullie campagne <a href="https://www.weekendcreativeagency.com/werk/this-is-the-future-calling">This is the Future Calling ↗</a> bleef ik hangen bij één getal. Bijna vierhonderd boodschappen. Hoe zorg je dat elke versie voelt alsof hij voor één persoon gemaakt is?</p>
+<p>Mijn proef begint bij het eerste shot. Wie zelf gitaar speelt, kijkt naar de handen. Een stagediver wil weten of de zaal hem opvangt. Een vriendengroep zoekt zichzelf in het publiek.</p>
+<p>Ik heb de drie montages vooraf gemaakt. Met hulp van AI bouwde ik de interface eromheen. Je kunt de festivalnaam aanpassen en van elk stilgezet beeld een poster maken. Dat gebeurt helemaal in je browser.</p>
+<p><strong>Mijn volgende test bij Weekend?</strong> Laat bezoekers zonder labels de teaser kiezen die ze zouden doorsturen. Vraag ze bij welk shot ze dat besloten. Met die antwoorden maak ik de volgende montage.</p>
+</div></div></div>
+</section>
+<section class="work wrap" id="werk">
+<div class="rail mono"><span>02 &nbsp; / &nbsp; Mijn werk</span><a href="/camera/">Hele portfolio ↗</a></div>
+<h2>Van de set naar je scherm.</h2>
+<div class="projects">
+<a href="https://www.youtube.com/watch?v=4zmq9ykbwPo" class="project"><figure><img alt="Sportster in een industriële hal" src="/media/poster/brabo-hockey.jpg" loading="lazy"></figure><div class="meta mono">Merkfilm &nbsp; / &nbsp; Camera</div><h3>Brabo Hockey <span>↗</span></h3><p>Hoe laat je concentratie zien? Begin vlak boven de vloer, nog vóór de eerste slag.</p></a>
+<a href="https://www.youtube.com/watch?v=lIbfnP5RA-I" class="project"><figure><img alt="Undawn in een lichte fabriekshal" src="/media/poster/dear-son-undawn.jpg" loading="lazy"></figure><div class="meta mono">Videoclip &nbsp; / &nbsp; Camera</div><h3>Undawn · Dear Son <span>↗</span></h3><p>Een band in een lege fabriekshal. Tussen de harde cuts door volg je het verhaal van een kind.</p></a>
+<a href="/speel/dwaalland/" class="project"><figure><img alt="Een open digitaal landschap uit Dwaalland" src="/media/ai/dwaalland.jpg" loading="lazy"></figure><div class="meta mono">Speelbaar &nbsp; / &nbsp; Gemaakt met AI</div><h3>Dwaalland <span>↗</span></h3><p>Een 3D-wereld die ontstaat terwijl je loopt. Ik wilde weten of sfeer alleen genoeg is om je verder te laten spelen.</p></a>
+</div>
+</section>
+<section class="bio">
+<div class="wrap">
+<div class="rail mono"><span>03 &nbsp; / &nbsp; Bart Sperling</span><span>Regio Eindhoven</span></div>
+<div class="split">
+<figure><img alt="Bart met zijn camera" src="/media/portrait.jpg" loading="lazy"></figure>
+<div class="story"><h2>Ik bouw wat ik<br>op de set mis.</h2>
+<p>Bij Bright maakte ik als cameraman en editor video’s over technologie. Bij Guyiday werk ik aan campagnes en aftermovies. Na een draaidag met een band zit ik vaak zelf achter de montage. Dan kom ik vanzelf mijn eigen keuzes tegen.</p>
+<p>Zo begon ik aan een opnamestudio voor mijn Canon C70. Als ik iets op mijn scherm uitleg, verraadt mijn blik vaak al wanneer de kijker mee moet kijken. Ik test of software op dat moment kan schakelen van camera naar scherm. De editor houdt het laatste woord.</p>
+<p>Ik bedenk hoe het moet werken en gebruik AI om code te schrijven. Het leukste moment is als iemand het probeert en iets doet wat ik niet had voorzien.</p>
+<a class="link" href="/ai/">Speel mijn andere projecten ↗</a>
+</div></div></div></section>
+<footer class="wrap">
+<p class="mono"><span class="dot"></span> Weekend × Bart Sperling</p>
+<h2>Welke briefing pakken we?</h2>
+<a class="email" href="mailto:alltraitsfilms@gmail.com">alltraitsfilms@gmail.com ↗</a>
+<div class="rail mono"><a href="/">bartsperling.com</a><a href="#headline">Terug naar de demo ↑</a></div>
+</footer>
+</body></html>
