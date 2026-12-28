@@ -15,13 +15,25 @@ get('toon').onclick = () => {
 async function route() {
   // The host changes on each start. Only a sealed envelope is stored on GitHub.
   const file = '/receptie.bin';
-  const api = 'https://api.github.com/repos/'+repo+'/contents'+file+'?ref='+branch;
+  const api = 'https://api.github.com/repos/'+repo+'/git/';
   const raw = 'https://raw.githubusercontent.com/'+repo+'/'+branch+file+'?t='+Date.now();
-  for (const url of [api,raw]) {
+  const options = () => ({cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(8000)});
+  // Use the raw bytes. The GitHub contents endpoint may transcode binary data as text.
+  for (const url of [raw,api+'trees/'+branch]) {
     try {
-      const response = await fetch(url,{cache:'no-store',credentials:'omit',signal:AbortSignal.timeout(6500)});
+      const response = await fetch(url,options());
       if (!response.ok) continue;
-      const data = url===api ? bytes((await response.json()).content) : new Uint8Array(await response.arrayBuffer());
+      let data;
+      if (url===raw) {
+        data = new Uint8Array(await response.arrayBuffer());
+      } else {
+        const entry = (await response.json()).tree.find(e=>e.path===file.slice(1) && e.type==='blob');
+        if (!entry || !/^[0-9a-f]{40}$/.test(entry.sha)) continue;
+        const blob = await fetch(api+'blobs/'+entry.sha,options());
+        if (!blob.ok) continue;
+        data = bytes((await blob.json()).content);
+        if(data.length!==entry.size) continue;
+      }
       if (data.length>60 && data.length<1200) return data;
     } catch {}
   }
